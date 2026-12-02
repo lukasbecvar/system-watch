@@ -97,7 +97,7 @@ the TUI.
 | Home / End | Jump to the first or last process |
 | Tab / Shift-Tab | Switch between processes and dashboard panels |
 | F1 or `?` | Help |
-| F2 or `o` | Settings (threads, kernel threads, GPU, loopback, Unicode, colors, compact mode) |
+| F2 or `o` | Settings (refresh interval, threads, kernel threads, GPU, loopback, Unicode, colors, compact mode) |
 | F3 or `/` | Search app, command, user, PID, or PPID |
 | F4 or `u` | Filter by user |
 | F5 or `t` | Toggle process tree |
@@ -109,8 +109,9 @@ the TUI.
 | `h` | Hide the selected network interface (network panel focused) |
 | F10 or `q` | Quit |
 Inside the settings overlay, Up/Down selects a row, Enter/Space toggles it,
-`s` saves the current settings to the active configuration file, and Esc
-closes the overlay. Settings apply immediately for the running session.
+and Left/Right changes the refresh interval. `s` saves the current settings to
+the active configuration file, and Esc closes the overlay. Settings apply
+immediately for the running session.
 SIGKILL is irreversible, so the application always asks for confirmation. It
 refuses to kill PID 1 and itself. Killing other processes still depends on the
 usual Linux permission rules (normally root or the process owner).

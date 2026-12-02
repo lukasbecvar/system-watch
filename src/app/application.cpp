@@ -46,6 +46,34 @@ namespace system_watch
             models::ProcessSort::Command,
         };
 
+        constexpr std::array<int, 11> kRefreshPresets =
+        {
+            250, 500, 750, 1000, 1500, 2000, 3000, 5000, 10000, 30000, 60000
+        };
+
+        int stepRefreshInterval(int current, int direction)
+        {
+            if (direction > 0)
+            {
+                for (int preset : kRefreshPresets)
+                {
+                    if (preset > current)
+                    {
+                        return preset;
+                    }
+                }
+                return kRefreshPresets.back();
+            }
+            for (auto it = kRefreshPresets.rbegin(); it != kRefreshPresets.rend(); ++it)
+            {
+                if (*it < current)
+                {
+                    return *it;
+                }
+            }
+            return kRefreshPresets.front();
+        }
+
         std::string sortName(models::ProcessSort sort)
         {
             switch (sort)
@@ -268,7 +296,7 @@ namespace system_watch
         {
             case Overlay::Help: return "Any key closes help";
             case Overlay::Settings:
-                return "Up/Down select   Enter/Space toggle   s save   Esc close";
+                return "Up/Down select   Left/Right refresh   Enter toggle   s save   Esc close";
             case Overlay::SortMenu:
                 return "Up/Down select   Enter apply   r reverse   Esc close";
             case Overlay::Details: return "Space/Esc close   details refresh every sample";
@@ -567,7 +595,7 @@ namespace system_watch
 
     bool Application::handleSettings(int key)
     {
-        constexpr int kSettingCount = 7;
+        constexpr int kSettingCount = 8;
         if (key == 27 || key == 'q')
         {
             overlay_ = Overlay::None;
@@ -596,6 +624,27 @@ namespace system_watch
             settings_index_ = (settings_index_ + 1) % kSettingCount;
             return true;
         }
+        if (settings_index_ == 0)
+        {
+            int direction = 0;
+            if (key == KEY_LEFT || key == 'h' || key == '-')
+            {
+                direction = -1;
+            }
+            else if (key == KEY_RIGHT || key == 'l' || key == '+' || key == ' ' ||
+                     key == '\n' || key == '\r' || key == KEY_ENTER)
+            {
+                direction = 1;
+            }
+            if (direction != 0)
+            {
+                config_.general.refresh_interval_ms =
+                    stepRefreshInterval(config_.general.refresh_interval_ms, direction);
+                updateSampler();
+                setStatus("Refresh interval: " + std::to_string(config_.general.refresh_interval_ms) + " ms");
+                return true;
+            }
+        }
         if (key != ' ' && key != '\n' && key != '\r' && key != KEY_ENTER)
         {
             return true;
@@ -603,35 +652,35 @@ namespace system_watch
 
         switch (settings_index_)
         {
-            case 0:
+            case 1:
                 config_.processes.show_threads = !config_.processes.show_threads;
                 setStatus(config_.processes.show_threads ? "Showing threads" : "Hiding threads");
                 updateSampler();
                 break;
-            case 1:
+            case 2:
                 config_.processes.show_kernel_threads = !config_.processes.show_kernel_threads;
                 setStatus(config_.processes.show_kernel_threads ? "Showing kernel threads" : "Hiding kernel threads");
                 updateSampler();
                 break;
-            case 2:
+            case 3:
                 config_.gpu.enabled = !config_.gpu.enabled;
                 config_.general.show_gpu = config_.gpu.enabled;
                 setStatus(config_.gpu.enabled ? "GPU monitoring enabled" : "GPU monitoring disabled");
                 updateSampler();
                 break;
-            case 3:
+            case 4:
                 config_.network.show_loopback = !config_.network.show_loopback;
                 setStatus(config_.network.show_loopback ? "Showing loopback" : "Hiding loopback");
                 break;
-            case 4:
+            case 5:
                 config_.ui.use_unicode = !config_.ui.use_unicode;
                 applyUnicodeSetting();
                 break;
-            case 5:
+            case 6:
                 config_.ui.color = !config_.ui.color;
                 applyColorSetting();
                 break;
-            case 6:
+            case 7:
                 config_.ui.compact_mode = !config_.ui.compact_mode;
                 setStatus(config_.ui.compact_mode ? "Compact dashboard enabled" : "Compact dashboard disabled");
                 break;
@@ -1029,7 +1078,7 @@ namespace system_watch
             {"PgUp / PgDn", "Page through processes or CPU cores"},
             {"F1 or ?", "This help"},
             {"F2 or o", "Settings; s saves to the configuration file"},
-            {"F3 or /", "Search process command, user, or PID"},
+            {"F3 or /", "Search app, command, user, PID, or PPID"},
             {"F4 or u", "Filter processes by user"},
             {"F5 or t", "Toggle process tree view"},
             {"F6 or s", "Sort menu; r reverses direction"},
@@ -1067,6 +1116,7 @@ namespace system_watch
         };
         const std::vector<Item> items =
         {
+            {"Refresh interval", false},
             {"Process threads", config_.processes.show_threads},
             {"Kernel threads", config_.processes.show_kernel_threads},
             {"GPU monitoring", config_.gpu.enabled},
@@ -1081,11 +1131,20 @@ namespace system_watch
         {
             const bool selected = static_cast<int>(index) == settings_index_;
             const std::string marker = selected ? ">" : " ";
-            renderer_->text(area.x + 2, row, area.w - 4, marker + " [" + (items[index].value ? "x" : " ") + "] " + items[index].label, selected ? Role::Focus : Role::Text, selected ? A_BOLD : 0);
+            std::string line;
+            if (index == 0)
+            {
+                line = marker + " Refresh interval: " + std::to_string(config_.general.refresh_interval_ms) + " ms";
+            }
+            else
+            {
+                line = marker + " [" + (items[index].value ? "x" : " ") + "] " + items[index].label;
+            }
+            renderer_->text(area.x + 2, row, area.w - 4, line, selected ? Role::Focus : Role::Text, selected ? A_BOLD : 0);
         }
         if (row <= bottom)
         {
-            renderer_->text(area.x + 2, row, area.w - 4, "Changes apply immediately. s saves, Esc closes.", Role::Dim);
+            renderer_->text(area.x + 2, row, area.w - 4, "Live. Left/Right: refresh. s saves, Esc closes.", Role::Dim);
         }
     }
 
