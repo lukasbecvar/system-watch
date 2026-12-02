@@ -1,7 +1,40 @@
 cmake_minimum_required(VERSION 3.20)
 
+set(SYSTEM_WATCH_VERSION "" CACHE STRING
+    "Project version; auto-detected from a git tag (vX.Y.Z) when empty")
+
+# Resolve the version: explicit -DSYSTEM_WATCH_VERSION, else an exact git tag
+# on HEAD (e.g. v1.2.3 -> 1.2.3), else the default below.
+if(SYSTEM_WATCH_VERSION STREQUAL "")
+    find_package(Git QUIET)
+    if(Git_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} describe --tags --exact-match HEAD
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            OUTPUT_VARIABLE _system_watch_git_tag
+            ERROR_QUIET
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if(NOT _system_watch_git_tag STREQUAL "")
+            set(SYSTEM_WATCH_VERSION "${_system_watch_git_tag}")
+        endif()
+    endif()
+endif()
+
+if(SYSTEM_WATCH_VERSION STREQUAL "")
+    set(SYSTEM_WATCH_VERSION "1.0.0")
+endif()
+
+string(REGEX REPLACE "^v" "" SYSTEM_WATCH_VERSION "${SYSTEM_WATCH_VERSION}")
+string(REGEX MATCH "^[0-9]+(\.[0-9]+)*" _system_watch_version_match "${SYSTEM_WATCH_VERSION}")
+if(_system_watch_version_match)
+    set(SYSTEM_WATCH_VERSION "${_system_watch_version_match}")
+else()
+    set(SYSTEM_WATCH_VERSION "1.0.0")
+endif()
+
 project(system-watch
-    VERSION 1.0.0
+    VERSION ${SYSTEM_WATCH_VERSION}
     DESCRIPTION "A modern Linux system monitoring dashboard and process manager"
     LANGUAGES CXX
 )
@@ -93,8 +126,15 @@ endif()
 add_executable(system-watch src/main.cpp)
 target_link_libraries(system-watch PRIVATE system_watch_ui system_watch_warnings)
 
+# Convenience short alias: `sysw` -> `system-watch`
+add_custom_command(TARGET system-watch POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E create_symlink system-watch
+            $<TARGET_FILE_DIR:system-watch>/sysw
+    COMMENT "Creating sysw alias")
+
 include(GNUInstallDirs)
 install(TARGETS system-watch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(CODE "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E create_symlink system-watch \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/sysw\")")
 install(FILES config/default.toml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/system-watch)
 install(FILES docs/system-watch.1

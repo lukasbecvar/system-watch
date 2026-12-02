@@ -198,6 +198,9 @@ configuration to `/usr/local/share/system-watch/default.toml`, and the manual
 page to `/usr/local/share/man/man1/system-watch.1`. Override the prefix with
 `-DCMAKE_INSTALL_PREFIX=...` at configure time.
 
+A short alias `sysw` is provided as a symlink to `system-watch`, so both
+`system-watch` and `sysw` run the same binary (`sysw --version`, etc.).
+
 ### DEB / RPM packages
 CPack is configured, so you can build distributable packages locally:
 ```sh

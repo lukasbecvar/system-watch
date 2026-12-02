@@ -25,7 +25,8 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DSYSTEM_WATCH_WERROR=ON \
-            -DBUILD_TESTING=ON
+            -DBUILD_TESTING=ON \
+            -DSYSTEM_WATCH_VERSION="${GITHUB_REF_NAME}"
       - name: Build
         run: cmake --build build --parallel
       - name: Test
