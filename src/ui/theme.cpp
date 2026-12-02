@@ -41,6 +41,7 @@ namespace system_watch::ui
             configure(Role::Modal, 235, COLOR_BLACK, modal_bg);
             configure(Role::Track, 252, COLOR_BLACK, -1);
             configure(Role::Title, 25, COLOR_BLUE, -1);
+            configure(Role::Orange, 166, COLOR_YELLOW, -1);
         }
         else
         {
@@ -58,6 +59,7 @@ namespace system_watch::ui
             configure(Role::Modal, 250, COLOR_WHITE, modal_bg);
             configure(Role::Track, 238, COLOR_WHITE, -1);
             configure(Role::Title, 45, COLOR_CYAN, -1);
+            configure(Role::Orange, 214, COLOR_YELLOW, -1);
         }
     }
 
@@ -100,6 +102,7 @@ namespace system_watch::ui
                         case Role::Yellow:
                         case Role::Red:
                         case Role::Cyan:
+                        case Role::Orange:
                             return A_BOLD;
                         default:
                             return 0;

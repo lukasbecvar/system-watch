@@ -32,6 +32,19 @@ namespace system_watch::ui
             return normal;
         }
 
+        Role memoryUsageRole(double value)
+        {
+            if (value >= 90.0)
+            {
+                return Role::Red;
+            }
+            if (value >= 70.0)
+            {
+                return Role::Orange;
+            }
+            return Role::Green;
+        }
+
         Role temperatureRole(double value)
         {
             if (value >= 90.0)
@@ -188,7 +201,7 @@ namespace system_watch::ui
         }
         if (layout.memory.valid())
         {
-            renderMemory(renderer, layout.memory, snapshot, focus == Panel::Memory);
+            renderMemory(renderer, layout.memory, snapshot, config, focus == Panel::Memory);
         }
         if (layout.gpu.valid())
         {
@@ -327,7 +340,7 @@ namespace system_watch::ui
         }
     }
 
-    void Dashboard::renderMemory(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, bool focused)
+    void Dashboard::renderMemory(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, const AppConfig& config, bool focused)
     {
         const auto& memory = snapshot.memory;
         renderer.frame(rect, "MEMORY", {}, Role::Green, focused);
@@ -339,11 +352,18 @@ namespace system_watch::ui
 
         const int x = rect.x + 2;
         const int width = rect.w - 4;
-        const Role used_role = thresholdRole(memory->used_percent, Role::Green);
+        const Role used_role = memoryUsageRole(memory->used_percent);
         const double free_kb = static_cast<double>(memory->free_kb);
         const double cache_kb = static_cast<double>(memory->reclaimable_kb());
         const double used_kb = static_cast<double>(memory->used_kb);
-        renderer.segmentedBar(x, rect.y + 1, width, {{used_kb, used_role}, {cache_kb, Role::Cyan}, {free_kb, Role::Track}});
+        if (config.memory.show_reclaimable_cache)
+        {
+            renderer.segmentedBar(x, rect.y + 1, width, {{used_kb, used_role}, {cache_kb, Role::Cyan}, {free_kb, Role::Track}});
+        }
+        else
+        {
+            renderer.bar(x, rect.y + 1, width, memory->used_percent, used_role, {}, Role::Text);
+        }
 
         char buffer[192];
         std::snprintf(buffer, sizeof(buffer), "%s / %s  (%.1f%%)", utils::formatBytes(memory->used_kb * 1024ULL).c_str(), utils::formatBytes(memory->total_kb * 1024ULL).c_str(), memory->used_percent);

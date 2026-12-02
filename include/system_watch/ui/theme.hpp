@@ -19,7 +19,8 @@ namespace system_watch::ui
         Selected,
         Modal,
         Track,
-        Title
+        Title,
+        Orange
     };
 
     class Theme

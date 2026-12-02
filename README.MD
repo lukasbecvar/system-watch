@@ -8,8 +8,9 @@ processes without leaving the terminal.
 - CPU: aggregate utilization, per-state breakdown, load average, logical and
   physical core counts, average frequency, and package temperature when exposed
   through hwmon or thermal zones.
-- Memory: used/available/free/cached/buffers/active/inactive/swap, a
-  segmented usage bar, and exact values in binary units.
+- Memory: used/available/free/cached/buffers/active/inactive/swap, a usage
+  bar that is green below 70%, orange from 70%, and red from 90%, an optional
+  reclaimable-cache segment, and exact values in binary units.
 - GPU: optional NVIDIA NVML and AMD/Intel sysfs providers with utilization,
   VRAM, temperature, power, and clocks when the driver exposes them.
 - Network: per-interface RX/TX rates, packet rates, cumulative totals, errors,
@@ -97,7 +98,7 @@ the TUI.
 | Home / End | Jump to the first or last process |
 | Tab / Shift-Tab | Switch between processes and dashboard panels |
 | F1 or `?` | Help |
-| F2 or `o` | Settings (refresh interval, threads, kernel threads, GPU, loopback, Unicode, colors, compact mode) |
+| F2 or `o` | Settings (refresh interval, threads, kernel threads, GPU, loopback, Unicode, colors, compact mode, reclaimable cache) |
 | F3 or `/` | Search app, command, user, PID, or PPID |
 | F4 or `u` | Filter by user |
 | F5 or `t` | Toggle process tree |
@@ -153,6 +154,9 @@ show_virtual_devices = false
 [gpu]
 enabled = true
 preferred_device = 0
+
+[memory]
+show_reclaimable_cache = false
 
 [ui]
 use_unicode = true

@@ -579,7 +579,7 @@ namespace system_watch
 
     bool Application::handleSettings(int key)
     {
-        constexpr int kSettingCount = 8;
+        constexpr int kSettingCount = 9;
         if (key == 27 || key == 'q')
         {
             overlay_ = Overlay::None;
@@ -667,6 +667,10 @@ namespace system_watch
             case 7:
                 config_.ui.compact_mode = !config_.ui.compact_mode;
                 setStatus(config_.ui.compact_mode ? "Compact dashboard enabled" : "Compact dashboard disabled");
+                break;
+            case 8:
+                config_.memory.show_reclaimable_cache = !config_.memory.show_reclaimable_cache;
+                setStatus(config_.memory.show_reclaimable_cache ? "Showing reclaimable cache" : "Hiding reclaimable cache");
                 break;
             default:
                 break;
@@ -1108,6 +1112,7 @@ namespace system_watch
             {"Unicode glyphs", config_.ui.use_unicode && terminal_.utf8()},
             {"Colors", config_.ui.color && terminal_.color()},
             {"Compact dashboard", config_.ui.compact_mode},
+            {"Reclaimable cache", config_.memory.show_reclaimable_cache},
         };
         int row = area.y + 1;
         const int bottom = area.y + area.h - 2;

@@ -29,7 +29,7 @@ namespace system_watch::ui
 
         private:
             void renderCpu(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, bool focused);
-            void renderMemory(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, bool focused);
+            void renderMemory(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, const AppConfig& config, bool focused);
             void renderGpu(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, const AppConfig& config, bool focused);
             void renderNetwork(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, const AppConfig& config, bool focused);
             void renderDisk(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, bool focused);

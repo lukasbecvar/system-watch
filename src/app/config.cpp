@@ -336,6 +336,7 @@ namespace system_watch
                 {"disk.show_virtual_devices", true},
                 {"gpu.enabled", true},
                 {"gpu.preferred_device", true},
+                {"memory.show_reclaimable_cache", true},
                 {"ui.use_unicode", true},
                 {"ui.compact_mode", true},
                 {"ui.color", true}
@@ -494,6 +495,7 @@ namespace system_watch
         applyBoolean(values, "disk.show_virtual_devices", config.disk.show_virtual_devices, result.warnings);
         applyBoolean(values, "gpu.enabled", config.gpu.enabled, result.warnings);
         applyInteger(values, "gpu.preferred_device", config.gpu.preferred_device, 0, 63, result.warnings);
+        applyBoolean(values, "memory.show_reclaimable_cache", config.memory.show_reclaimable_cache, result.warnings);
         applyBoolean(values, "ui.use_unicode", config.ui.use_unicode, result.warnings);
         applyBoolean(values, "ui.compact_mode", config.ui.compact_mode, result.warnings);
         applyBoolean(values, "ui.color", config.ui.color, result.warnings);
@@ -545,6 +547,9 @@ namespace system_watch
             << "[gpu]\n"
             << "enabled = " << (config.gpu.enabled ? "true" : "false") << '\n'
             << "preferred_device = " << config.gpu.preferred_device << "\n\n"
+            << "[memory]\n"
+            << "show_reclaimable_cache = "
+            << (config.memory.show_reclaimable_cache ? "true" : "false") << "\n\n"
             << "[ui]\n"
             << "use_unicode = " << (config.ui.use_unicode ? "true" : "false") << '\n'
             << "compact_mode = " << (config.ui.compact_mode ? "true" : "false") << '\n'

@@ -49,6 +49,11 @@ namespace system_watch
         int preferred_device{0};
     };
 
+    struct MemoryConfig
+    {
+        bool show_reclaimable_cache{false};
+    };
+
     struct UiConfig
     {
         bool use_unicode{true};
@@ -63,6 +68,7 @@ namespace system_watch
         NetworkConfig network;
         DiskConfig disk;
         GpuConfig gpu;
+        MemoryConfig memory;
         UiConfig ui;
     };
 
