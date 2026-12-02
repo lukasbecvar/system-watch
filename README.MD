@@ -3,29 +3,6 @@ A terminal system monitor and interactive process manager for Linux, written
 from scratch in C++20 with ncursesw. It reads metrics directly from `/proc` and
 `/sys`, draws a live dashboard, and lets you search, sort, inspect, and kill
 processes without leaving the terminal.
-```
-+ system-watch  workstation  Ubuntu 26.04 LTS             6.17.0 x86_64 +
-| up 2d 04:17:03   load 0.42 0.51 0.48   proc 421   sample 3.2ms          |
-+-- CPU 16C/32T 4.21GHz ---------+-- MEMORY -----------------------------+
-| |||||||||||||||||||||| 42.1%   | ##########..............  61.2%       |
-| USR 24.1  SYS 9.8  IO 0.4 ...  | Used 9.8 GiB / 16.0 GiB                |
-| C00 18%  C01 44%  C02 71% ...  | Available 5.2 GiB  Swap 0.4 / 8.0 GiB  |
-+-- GPU 1/1 ----------------------+-- NETWORK 1/3 -----------------------+
-| |||||||||||||||||||||||| 67%   | * eth0  UP  R 2.4M/s  T 180K/s       |
-| UTIL 67%  TEMP 54C  PWR 42W    |   down/up totals, errors, drops        |
-+-- DISK I/O 2 dev ---------------+---------------------------------------+
-| * nvme0n1  R 12M/s  W 3M/s     |                                       |
-+-- PROCESSES  CPUv ------------------------------------------------+
-| PID     USER      CPU%   MEM%   RES      COMMAND                       |
-| 18422   alice     12.4    2.1   340M     firefox                       |
-| 1201    root       3.0    0.8   128M     /usr/lib/systemd/systemd      |
-+--------------------------------------------------------------------+
-| F1 Help  F2 Settings  F3 Search  F4 User  F5 Tree  F6 Sort  F9 Kill  |
-| Space Details  Tab Panel  F10 Quit                                   |
-+--------------------------------------------------------------------+
-```
-The drawing above is illustrative; the real application uses color, borders,
-bars, and Unicode glyphs (or an ASCII fallback).
 
 ## Features
 - CPU: aggregate and per-core utilization, user/system/nice/iowait/IRQ
