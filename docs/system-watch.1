@@ -1,0 +1,371 @@
+.TH SYSTEM-WATCH 1 "December 2026" "system-watch 1.0.0" "User Commands"
+.SH NAME
+system-watch \- Linux system monitor and interactive process manager
+.SH SYNOPSIS
+.B system-watch
+.RI [ OPTIONS ]
+.SH DESCRIPTION
+.B system-watch
+is a terminal dashboard and process manager for Linux. It reads CPU, memory,
+GPU, network, disk, and process metrics directly from
+.I /proc
+and
+.I /sys
+and displays them with ncursesw.
+.PP
+The dashboard shows aggregate and per-core CPU utilization, memory and swap
+usage, optional GPU metrics, per-interface network throughput, and per-device
+disk I/O. The process panel lists live processes with CPU and memory usage and
+supports sorting, searching, filtering, a tree view, a thread view, a details
+overlay, and sending SIGKILL after confirmation.
+.PP
+A background sampler collects all metrics without blocking the interface. A
+failing or unavailable collector, including an unavailable GPU driver, never
+prevents startup; the affected panel reports that the data is unavailable.
+.PP
+The program requires a terminal of at least 60 columns by 20 rows and exits
+cleanly on SIGINT or SIGTERM.
+.SH OPTIONS
+.TP
+.BR \-c " " \fIPATH\fR ", " \-\-config " " \fIPATH\fR
+Load configuration from
+.IR PATH .
+If this option is omitted, the XDG default configuration path is used.
+An explicitly requested file that cannot be read produces a warning.
+.TP
+.BR \-i " " \fIMS\fR ", " \-\-interval " " \fIMS\fR
+Set the sampling interval in milliseconds. The valid range is 250 to 60000.
+The default is 1000.
+.TP
+.B \-\-no\-gpu
+Disable GPU collection and hide the GPU panel.
+.TP
+.B \-\-no\-network
+Hide the network panel.
+.TP
+.B \-\-no\-disk
+Hide the disk I/O panel.
+.TP
+.B \-\-no\-color
+Disable colors.
+.TP
+.B \-\-ascii
+Use ASCII characters instead of Unicode block and box-drawing glyphs.
+.TP
+.B \-\-unicode
+Force Unicode glyphs. This is the reverse of
+.BR \-\-ascii .
+.TP
+.BR \-\-log\-level " " \fILEVEL\fR
+Set the log level to
+.IR debug ,
+.IR info ,
+.IR warn ,
+or
+.IR error .
+.TP
+.BR \-h ", " \-\-help
+Print help text to standard output and exit.
+.TP
+.BR \-V ", " \-\-version
+Print the version to standard output and exit.
+.PP
+Command-line options override the corresponding configuration file values for
+the current run.
+.SH KEYS
+The following keys are active in the main view.
+.TP
+.B Up, Down
+Move the process selection. When a dashboard panel is focused, scroll its
+entries or CPU cores.
+.TP
+.B Left, Right
+Cycle the selected GPU, network interface, or disk device while that panel is
+focused.
+.TP
+.B PgUp, PgDn
+Page through the process list or the per-core CPU grid.
+.TP
+.B Home, End
+Jump to the first or last process.
+.TP
+.B Tab, Shift\-Tab
+Switch focus between the process list and the visible dashboard panels.
+.TP
+.BR F1 ", " ?
+Open the help overlay. Any key closes it.
+.TP
+.BR F2 ", " o
+Open the settings overlay.
+.TP
+.BR F3 ", " /
+Search processes by command, user, PID, or PPID.
+.TP
+.BR F4 ", " u
+Filter processes by user name.
+.TP
+.BR F5 ", " t
+Toggle the process tree view.
+.TP
+.BR F6 ", " s
+Open the sort menu. It offers CPU, memory, resident memory, virtual memory,
+PID, user, priority, nice value, state, CPU time, and command.
+.TP
+.B Space
+Open the details overlay for the selected process.
+.TP
+.B Enter
+Open process details when the process list is focused.
+.TP
+.BR p ", " P
+Pause or resume display updates. Sampling continues while paused.
+.TP
+.BR F9 ", " k
+Send SIGKILL to the selected process after confirmation. The program refuses
+to kill PID 1 and itself. The usual Linux permission rules still apply.
+.TP
+.B U
+Restore network interfaces hidden during this session.
+.TP
+.B h
+Hide the selected network interface while the network panel is focused.
+.TP
+.BR F10 ", " q
+Quit.
+.TP
+.B Esc
+Close the current overlay or clear active process filters.
+.PP
+In the settings overlay,
+.B Up
+and
+.B Down
+select a row,
+.B Enter
+or
+.B Space
+toggles the setting,
+.B s
+writes the current settings to the active configuration file, and
+.B Esc
+closes the overlay. Settings apply immediately to the running session.
+.PP
+In the sort menu,
+.B Up
+and
+.B Down
+select a field,
+.B Enter
+applies it,
+.B r
+toggles ascending or descending order for the selected field, and
+.B Esc
+closes the menu.
+.PP
+The kill confirmation accepts
+.B y
+or
+.B Enter
+to proceed and
+.B n
+,
+.B q
+, or
+.B Esc
+to cancel.
+.SH CONFIGURATION
+Configuration is stored in
+.I $XDG_CONFIG_HOME/system-watch/config.toml
+(usually
+.IR ~/.config/system-watch/config.toml ).
+A missing default file is not an error; built-in defaults are used. An
+explicitly requested file that does not exist or cannot be read produces a
+warning.
+.PP
+The parser implements a TOML subset: sections, quoted strings, integers,
+booleans, and comments. Arrays, inline tables, and multi-line values are not
+supported. Unknown keys and malformed values produce warnings. Invalid values
+fall back to the default or are clamped to the valid range.
+.PP
+The supported keys are:
+.TP
+.B general.refresh_interval_ms
+Sampling interval in milliseconds, 250 to 60000. Default 1000.
+.TP
+.B general.theme
+One of
+.IR dark ,
+.IR light ,
+or
+.IR mono .
+Default
+.IR dark .
+.TP
+.BR general.show_header ", " general.show_cpu ", " general.show_memory ", " general.show_gpu ", " general.show_network ", " general.show_disk
+Boolean panel visibility flags. All default to true.
+.TP
+.B processes.default_sort
+Initial sort field:
+.IR cpu ,
+.IR memory ,
+.IR res ,
+.IR virtual ,
+.IR pid ,
+.IR user ,
+.IR priority ,
+.IR nice ,
+.IR state ,
+.IR cpu_time ,
+or
+.IR command .
+Short aliases such as
+.I mem
+and
+.I rss
+are also accepted. Default
+.IR cpu .
+.TP
+.B processes.show_threads
+Show one row per thread. Threads are nested under their process in tree view
+and share the process memory counters. Default false.
+.TP
+.B processes.show_kernel_threads
+Include kernel threads. Default true.
+.TP
+.B network.show_loopback
+Include loopback traffic. Default false.
+.TP
+.B network.show_virtual_interfaces
+Include bridges, VLANs, bonds, tunnels, and container interfaces. Default true.
+.TP
+.B disk.show_partitions
+Show partitions instead of their parent whole disks. A partition is never
+counted together with its parent. Default false.
+.TP
+.B disk.show_virtual_devices
+Include device mapper, MD RAID, loop, and other virtual block devices.
+Default false.
+.TP
+.B gpu.enabled
+Enable optional GPU collection. Default true.
+.TP
+.B gpu.preferred_device
+Zero-based device index selected initially when several GPUs are present.
+Default 0.
+.TP
+.B ui.use_unicode
+Use Unicode block and box-drawing glyphs. Set false for an ASCII-only
+terminal. Default true.
+.TP
+.B ui.compact_mode
+Give more vertical space to the process list and less to the dashboard.
+Default false.
+.TP
+.B ui.color
+Enable colors. Default true.
+.SH FILES
+.TP
+.I ~/.config/system-watch/config.toml
+Default configuration file, when
+.B XDG_CONFIG_HOME
+is not set.
+.TP
+.I ~/.local/state/system-watch/system-watch.log
+Application log, when neither
+.B XDG_STATE_HOME
+nor
+.B XDG_CACHE_HOME
+is set. Configuration warnings are written here as well as shown in the
+status line.
+.TP
+.I /usr/local/share/system-watch/default.toml
+Example configuration installed by
+.BR "cmake --install" .
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Overrides the base directory for the configuration file.
+.TP
+.B XDG_STATE_HOME
+Overrides the base directory for the log file.
+.TP
+.B XDG_CACHE_HOME
+Used as the base directory for the log file when
+.B XDG_STATE_HOME
+is not set.
+.TP
+.B HOME
+Used as the fallback when the XDG variables are unset.
+.TP
+.B TERM
+Selects the terminal capabilities used by ncurses. Without a usable value the
+program cannot initialize the terminal.
+.TP
+.B LANG, LC_ALL, LC_CTYPE
+Determine whether the locale is UTF-8. Unicode glyphs need a UTF-8 locale;
+otherwise use
+.B \-\-ascii
+or set
+.BR ui.use_unicode " = false" .
+.SH "EXIT STATUS"
+.TP
+.B 0
+Normal exit, including exit after SIGINT or SIGTERM, and after
+.B \-\-help
+or
+.BR \-\-version .
+.TP
+.B 1
+The terminal could not be initialized.
+.TP
+.B 2
+Invalid command-line usage.
+.SH NOTES AND LIMITATIONS
+.IP \(bu 2
+The program is Linux-specific and has no macOS, BSD, or Windows backend.
+.IP \(bu 2
+The dashboard is live-only; it does not store history or export data.
+.IP \(bu 2
+GPU support depends on vendor drivers. NVIDIA metrics use the dynamically
+loaded NVML library and require the proprietary driver at runtime. AMD and
+Intel metrics come from DRM sysfs and appear only where the kernel exposes
+them. Unsupported values are shown as unavailable rather than estimated.
+.IP \(bu 2
+Process CPU percentages are calculated per logical core, so a multithreaded
+process can exceed 100 percent.
+.IP \(bu 2
+Process memory percentages use resident set size divided by
+.IR MemTotal .
+.IP \(bu 2
+CPU utilization is derived from deltas between two
+.I /proc/stat
+samples. I/O wait is counted as busy and guest time is excluded from the total
+to avoid double counting.
+.IP \(bu 2
+Network and disk rates require two samples, so the first frame shows zero
+rates until the next sample arrives.
+.IP \(bu 2
+The process manager sends SIGKILL only. It does not provide SIGTERM, stop, or
+renice controls.
+.IP \(bu 2
+Reading
+.IR /proc/<pid>/cmdline ,
+.IR exe ,
+.IR cwd ,
+.IR fd ,
+and
+.I io
+can be denied for other users' processes. Such rows remain visible with the
+best available information.
+.IP \(bu 2
+In a container, values reflect the
+.I /proc
+and
+.I /sys
+exposed to the container, not necessarily the host.
+.SH SEE ALSO
+.BR top (1),
+.BR htop (1),
+.BR ps (1),
+.BR proc (5),
+.BR sensors (1)

@@ -1,0 +1,48 @@
+# cmake / build output
+/build/
+cmake-build-*/
+/out/
+CMakeUserPresets.json
+/CMakeCache.txt
+/CMakeFiles/
+/CTestTestfile.cmake
+/Testing/
+/cmake_install.cmake
+/compile_commands.json
+/install_manifest.txt
+/Makefile
+
+# build products and test binaries
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.ilk
+/system-watch
+/tests/system_watch_tests
+
+# coverage / sanitizer artifacts
+*.gcda
+*.gcno
+*.gcov
+
+# logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# editor and OS files
+.vscode/
+.idea/
+.cache/
+*.code-workspace
+*.user
+.DS_Store

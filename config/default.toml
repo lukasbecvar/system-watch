@@ -1,0 +1,63 @@
+# system-watch configuration
+#
+# The default location is:
+#   $XDG_CONFIG_HOME/system-watch/config.toml
+#   (usually ~/.config/system-watch/config.toml)
+#
+# every key is optional and missing keys keep the built-in default, unknown keys are reported in the status line, and invalid values fall back to the default (or are clamped) with a warning
+
+[general]
+# sampling interval in milliseconds. Valid range: 250-60000
+refresh_interval_ms = 1000
+
+# color theme: "dark", "light", or "mono"
+theme = "dark"
+
+# header and dashboard panel visibility
+show_header = true
+show_cpu = true
+show_memory = true
+show_gpu = true
+show_network = true
+show_disk = true
+
+[processes]
+# initial process sort: cpu, memory, res, virtual, pid, user, priority, nice, state, cpu_time, or command
+default_sort = "cpu"
+
+# show one row per thread. Thread rows are nested under their process in tree view and share the process memory counters
+show_threads = false
+
+# include kernel threads (names shown as [kworker/...])
+show_kernel_threads = false
+
+[network]
+# loopback traffic is hidden by default because it inflates totals
+show_loopback = false
+
+# bridges, VLANs, bonds, tunnels, and container interfaces
+show_virtual_interfaces = true
+
+[disk]
+# partitions are a subset of their parent disk counters, so by default only whole disks are shown. Enabling this replaces the parent disk with its partitions (they are never counted twice)
+show_partitions = false
+
+# device mapper, MD RAID, loop, and other virtual block devices
+show_virtual_devices = false
+
+[gpu]
+# gpu collection is optional. When disabled, no provider is loaded and the dashboard shows a short disabled message
+enabled = true
+
+# zero-based device index selected initially when several GPUs are present
+preferred_device = 0
+
+[ui]
+# unicode block and box-drawing glyphs. Set false for an ASCII-only terminal
+use_unicode = true
+
+# give more vertical space to the process list and less to the dashboard
+compact_mode = false
+
+# colors. Set false for monochrome output; --no-color does the same at runtime
+color = true
