@@ -63,8 +63,7 @@ Run `./build.sh --help` for build types, generators, custom build
 directories, and extra CMake arguments. Both scripts also honor `BUILD_DIR`.
 To treat compiler warnings as errors without the helper script:
 ```sh
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DSYSTEM_WATCH_WERROR=ON
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSYSTEM_WATCH_WERROR=ON
 cmake --build build
 ```
 
@@ -117,60 +116,6 @@ SIGKILL is irreversible, so the application always asks for confirmation. It
 refuses to kill PID 1 and itself. Killing other processes still depends on the
 usual Linux permission rules (normally root or the process owner).
 
-## Configuration
-The default path is `$XDG_CONFIG_HOME/system-watch/config.toml`, usually
-`~/.config/system-watch/config.toml`. A missing default file is not an error:
-built-in defaults are used. An explicitly requested file that cannot be read
-produces a warning.
-Start from the example:
-```sh
-mkdir -p ~/.config/system-watch
-cp config/default.toml ~/.config/system-watch/config.toml
-```
-The parser supports TOML sections, quoted strings, integers, booleans, and
-comments. It intentionally does not implement arrays, inline tables, or
-multi-line values. Unknown keys and malformed values are reported; valid keys
-are validated and clamped where appropriate.
-Example:
-```toml
-[general]
-refresh_interval_ms = 1000
-theme = "dark"
-show_gpu = true
-
-[processes]
-default_sort = "cpu"
-show_threads = false
-show_kernel_threads = true
-
-[network]
-show_loopback = false
-show_virtual_interfaces = true
-
-[disk]
-show_partitions = false
-show_virtual_devices = false
-
-[gpu]
-enabled = true
-preferred_device = 0
-
-[memory]
-show_reclaimable_cache = false
-
-[ui]
-use_unicode = true
-compact_mode = false
-color = true
-```
-
-`theme` accepts `dark`, `light`, or `mono`. Sort names accept `cpu`, `memory`,
-`res`, `virtual`, `pid`, `user`, `priority`, `nice`, `state`, `cpu_time`, and
-`command` (plus a few short aliases such as `mem` and `rss`).
-CLI options override the corresponding configuration values for that run.
-Settings changed interactively are not written to disk unless you press `s`
-in the settings overlay.
-
 ## GPU support
 GPU collection is optional and never blocks startup.
 - **NVIDIA:** `libnvidia-ml.so.1` is loaded dynamically with `dlopen`, so
@@ -197,10 +142,8 @@ By default this installs the executable to `/usr/local/bin`, the example
 configuration to `/usr/local/share/system-watch/default.toml`, and the manual
 page to `/usr/local/share/man/man1/system-watch.1`. Override the prefix with
 `-DCMAKE_INSTALL_PREFIX=...` at configure time.
-
 A short alias `sysw` is provided as a symlink to `system-watch`, so both
 `system-watch` and `sysw` run the same binary (`sysw --version`, etc.).
-
 ### DEB / RPM packages
 CPack is configured, so you can build distributable packages locally:
 ```sh
