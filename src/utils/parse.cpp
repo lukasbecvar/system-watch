@@ -97,10 +97,19 @@ namespace system_watch::utils
         {
             return false;
         }
-        std::string buffer(text);
-        char* parse_end = nullptr;
-        const double value = std::strtod(buffer.c_str(), &parse_end);
-        if (parse_end != buffer.c_str() + buffer.size())
+        if (text.front() == '+')
+        {
+            text.remove_prefix(1);
+            if (text.empty())
+            {
+                return false;
+            }
+        }
+        const char* begin = text.data();
+        const char* end = text.data() + text.size();
+        double value = 0.0;
+        const auto result = std::from_chars(begin, end, value);
+        if (result.ec != std::errc{} || result.ptr != end)
         {
             return false;
         }
