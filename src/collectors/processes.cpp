@@ -259,6 +259,7 @@ namespace system_watch::collectors
             command = "[" + stat.comm + "]";
         }
         info.command = std::move(command);
+        info.app = stat.comm.empty() ? "?" : stat.comm;
 
         if (elapsed_seconds > 0.0)
         {
@@ -326,6 +327,7 @@ namespace system_watch::collectors
             info.virtual_kb = parent.virtual_kb;
             info.memory_percent = parent.memory_percent;
             info.command = "{" + stat.comm + "}";
+            info.app = stat.comm.empty() ? "?" : stat.comm;
             if (have_previous && elapsed_seconds > 0.0)
             {
                 const auto previous = old_previous.find(tid);

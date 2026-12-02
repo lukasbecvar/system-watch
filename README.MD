@@ -98,7 +98,7 @@ the TUI.
 | Tab / Shift-Tab | Switch between processes and dashboard panels |
 | F1 or `?` | Help |
 | F2 or `o` | Settings (threads, kernel threads, GPU, loopback, Unicode, colors, compact mode) |
-| F3 or `/` | Search command, user, PID, or PPID |
+| F3 or `/` | Search app, command, user, PID, or PPID |
 | F4 or `u` | Filter by user |
 | F5 or `t` | Toggle process tree |
 | F6 or `s` | Sort menu; `r` reverses the current direction |

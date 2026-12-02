@@ -26,6 +26,7 @@ namespace system_watch::models
         std::int32_t pid{0};
         std::int32_t ppid{0};
         std::string user{"?"};
+        std::string app;
         std::string command;
         char state{'?'};
         int priority{0};

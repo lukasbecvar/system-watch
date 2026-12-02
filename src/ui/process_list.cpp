@@ -166,7 +166,7 @@ namespace system_watch::ui
         }
         if (!search_.empty())
         {
-            if (utils::containsCaseInsensitive(process.command, search_) || utils::containsCaseInsensitive(process.user, search_))
+            if (utils::containsCaseInsensitive(process.command, search_) || utils::containsCaseInsensitive(process.user, search_) || utils::containsCaseInsensitive(process.app, search_))
             {
                 return true;
             }
@@ -466,6 +466,7 @@ namespace system_watch::ui
         const Role dim = selected ? Role::Selected : Role::Dim;
         std::vector<Column> columns;
         columns.push_back({"PID", 7, true});
+        columns.push_back({"APP", 14, true});
         columns.push_back({"USER", 9, width >= 64});
         columns.push_back({"PRI", 4, width >= 100});
         columns.push_back({"NI", 3, width >= 100});
@@ -491,7 +492,7 @@ namespace system_watch::ui
         {
             for (int index = static_cast<int>(columns.size()) - 1; index >= 0 && command_width < 6; --index)
             {
-                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER")
+                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER" && columns[static_cast<std::size_t>(index)].header != "APP")
                 {
                     columns[static_cast<std::size_t>(index)].enabled = false;
                     used = 0;
@@ -536,6 +537,10 @@ namespace system_watch::ui
             if (column.header == "PID")
             {
                 put(std::to_string(process.pid), column.width, dim);
+            }
+            else if (column.header == "APP")
+            {
+                put(process.app, column.width, base);
             }
             else if (column.header == "USER")
             {
@@ -636,6 +641,7 @@ namespace system_watch::ui
         renderer.fillRect(Rect{x, header_y, width, 1}, Role::Dim);
         std::vector<Column> columns;
         columns.push_back({"PID", 7, true});
+        columns.push_back({"APP", 14, true});
         columns.push_back({"USER", 9, width >= 64});
         columns.push_back({"PRI", 4, width >= 100});
         columns.push_back({"NI", 3, width >= 100});
@@ -661,7 +667,7 @@ namespace system_watch::ui
         {
             for (int index = static_cast<int>(columns.size()) - 1; index >= 0 && command_width < 6; --index)
             {
-                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER")
+                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER" && columns[static_cast<std::size_t>(index)].header != "APP")
                 {
                     columns[static_cast<std::size_t>(index)].enabled = false;
                     used = 0;

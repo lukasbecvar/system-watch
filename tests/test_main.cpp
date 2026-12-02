@@ -547,6 +547,7 @@ TEST(LiveCollectors, ProcessesAndDetails)
         {
             found_self = true;
             EXPECT_FALSE(process.command.empty());
+            EXPECT_FALSE(process.app.empty());
             EXPECT_EQ(process.user.empty(), false);
             break;
         }
