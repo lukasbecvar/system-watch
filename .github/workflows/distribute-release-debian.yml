@@ -1,4 +1,4 @@
-name: Build release packages
+name: distribute release debian
 
 on:
   release:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   packages:
-    name: Build DEB and RPM
+    name: Build Debian package
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -19,7 +19,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             ninja-build libncursesw5-dev pkg-config \
-            dpkg-dev rpm file
+            dpkg-dev file
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja \
@@ -33,12 +33,9 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Build DEB package
         run: cpack --config build/CPackConfig.cmake -B build/packages -G DEB
-      - name: Build RPM package
-        run: cpack --config build/CPackConfig.cmake -B build/packages -G RPM
       - name: Attach packages to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: |
             build/packages/*.deb
-            build/packages/*.rpm

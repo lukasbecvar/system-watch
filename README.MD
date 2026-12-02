@@ -160,12 +160,18 @@ A helper script wraps those steps, no release required:
 ./package.sh --version 1.2.3 # override the package version
 ./package.sh --no-tests      # skip the test suite
 ```
-A GitHub Actions workflow (`.github/workflows/release-packages.yml`) runs on
-`release` (type `created`), builds with warnings as errors, runs the test
-suite, builds both a `.deb` and an `.rpm`, and attaches them to the release
+Two GitHub Actions workflows run on `release` (type `created`), build with
+warnings as errors, run the test suite, and attach packages to the release
 (`softprops/action-gh-release`). Create a release (e.g. `v1.0.0`) and the
-packages are added automatically; downloading and installing with
-`sudo apt install ./system-watch_*.deb` or `sudo dnf install ./system-watch-*.rpm`.
+packages are added automatically:
+
+- `.github/workflows/distribute-release-debian.yml` — Ubuntu 24.04 builds a `.deb`
+  (`dpkg-deb`, no `rpmbuild` needed).
+- `.github/workflows/distribute-release-fedora.yml` — Fedora container builds a
+  native `.rpm` (`rpm-build`; `ncurses-devel`), avoiding an Ubuntu-built RPM.
+
+Downloading and installing with `sudo apt install ./system-watch_*.deb` or
+`sudo dnf install ./system-watch-*.rpm`.
 
 ## License
 MIT. See [LICENSE](LICENSE).
