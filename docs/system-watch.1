@@ -15,9 +15,9 @@ and displays them with ncursesw.
 .PP
 The dashboard shows aggregate and per-core CPU utilization, memory and swap
 usage, optional GPU metrics, per-interface network throughput, and per-device
-disk I/O. The process panel lists live processes with CPU and memory usage and
-supports sorting, searching, filtering, a tree view, a thread view, a details
-overlay, and sending SIGKILL after confirmation.
+disk I/O and space usage. The process panel lists live processes with CPU and
+memory usage and supports sorting, searching, filtering, a tree view, a thread
+view, a details overlay, and sending SIGKILL after confirmation.
 .PP
 A background sampler collects all metrics without blocking the interface. A
 failing or unavailable collector, including an unavailable GPU driver, never
@@ -344,6 +344,12 @@ to avoid double counting.
 .IP \(bu 2
 Network and disk rates require two samples, so the first frame shows zero
 rates until the next sample arrives.
+.IP \(bu 2
+Disk space usage is read with
+.BR statvfs (3)
+from mounted filesystems. When partitions are hidden, usage is summed across
+the mounted partitions of each whole disk; disks without a mounted filesystem
+show N/A.
 .IP \(bu 2
 The process manager sends SIGKILL only. It does not provide SIGTERM, stop, or
 renice controls.

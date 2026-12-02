@@ -16,11 +16,19 @@ namespace system_watch::collectors
         bool show_virtual_devices{false};
     };
 
+    struct MountEntry
+    {
+        std::string device;
+        std::string mountpoint;
+        std::string fs_type;
+    };
+
     class DiskCollector
     {
         public:
             [[nodiscard]] models::DiskSnapshot collect(const DiskCollectorConfig& config);
             [[nodiscard]] static std::vector<models::DiskCounters> parseDiskStats(std::string_view content);
+            [[nodiscard]] static std::vector<MountEntry> parseMounts(std::string_view content);
             [[nodiscard]] static std::vector<models::DiskCounters> selectDevices(const std::vector<models::DiskCounters>& all, const DiskCollectorConfig& config, const std::unordered_set<std::string>& virtual_names, const std::unordered_set<std::string>& partition_names);
 
         private:

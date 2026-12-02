@@ -251,6 +251,22 @@ TEST(DiskCollector, FiltersPartitionsAndVirtualDevices)
     ASSERT_EQ(selected.size(), 3U);
 }
 
+TEST(DiskCollector, ParsesMountsAndUnescapesPaths)
+{
+    const std::string content =
+        "/dev/nvme0n1p2 / ext4 rw,relatime 0 0\n"
+        "/dev/sda1 /mnt/my\\040disk vfat defaults 0 0\n"
+        "tmpfs /run tmpfs rw 0 0\n"
+        "broken line\n";
+    const auto mounts = system_watch::collectors::DiskCollector::parseMounts(content);
+    ASSERT_EQ(mounts.size(), 3U);
+    EXPECT_EQ(mounts[0].device, "/dev/nvme0n1p2");
+    EXPECT_EQ(mounts[0].mountpoint, "/");
+    EXPECT_EQ(mounts[0].fs_type, "ext4");
+    EXPECT_EQ(mounts[1].mountpoint, "/mnt/my disk");
+    EXPECT_EQ(mounts[2].device, "tmpfs");
+}
+
 TEST(DiskCollector, LivePartitionsReplaceTheirParentDisk)
 {
     system_watch::collectors::DiskCollector collector;

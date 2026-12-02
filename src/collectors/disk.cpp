@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <stack>
 #include <string>
+#include <sys/statvfs.h>
 #include <unordered_set>
 #include <vector>
 
@@ -14,6 +15,47 @@ namespace system_watch::collectors
     namespace
     {
         constexpr double kSectorBytes = 512.0;
+
+        std::string unescapeMountField(std::string_view value)
+        {
+            std::string result;
+            result.reserve(value.size());
+            for (std::size_t index = 0; index < value.size(); ++index)
+            {
+                if (value[index] == '\\' && index + 3 < value.size() && value[index + 1] >= '0' && value[index + 1] <= '7' && value[index + 2] >= '0' && value[index + 2] <= '7' && value[index + 3] >= '0' && value[index + 3] <= '7')
+                {
+                    const int code = (value[index + 1] - '0') * 64 + (value[index + 2] - '0') * 8 + (value[index + 3] - '0');
+                    result.push_back(static_cast<char>(code));
+                    index += 3;
+                    continue;
+                }
+                result.push_back(value[index]);
+            }
+            return result;
+        }
+
+        bool isPseudoFilesystem(std::string_view fs_type)
+        {
+            static const std::unordered_set<std::string_view> excluded = {
+                "proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "cgroup", "cgroup2",
+                "pstore", "securityfs", "debugfs", "tracefs", "bpf", "mqueue",
+                "hugetlbfs", "configfs", "fusectl", "autofs", "binfmt_misc",
+                "rpc_pipefs", "nsfs", "overlay", "efivarfs", "ramfs", "rootfs",
+                "selinuxfs"};
+            return excluded.contains(fs_type);
+        }
+
+        std::string normalizedDeviceName(const std::string& device)
+        {
+            std::string name = std::filesystem::path(device).filename().string();
+            std::error_code error;
+            const auto resolved = std::filesystem::canonical(device, error);
+            if (!error && resolved.has_filename())
+            {
+                name = resolved.filename().string();
+            }
+            return name;
+        }
     }
 
     std::vector<models::DiskCounters> DiskCollector::parseDiskStats(std::string_view content)
@@ -56,6 +98,30 @@ namespace system_watch::collectors
             if (ok)
             {
                 result.push_back(std::move(counters));
+            }
+        }
+        return result;
+    }
+
+    std::vector<MountEntry> DiskCollector::parseMounts(std::string_view content)
+    {
+        std::vector<MountEntry> result;
+        std::string_view text = content;
+        while (!text.empty())
+        {
+            const auto line = utils::nextLine(text);
+            const auto fields = utils::splitWhitespace(line);
+            if (fields.size() < 3)
+            {
+                continue;
+            }
+            MountEntry entry;
+            entry.device = unescapeMountField(fields[0]);
+            entry.mountpoint = unescapeMountField(fields[1]);
+            entry.fs_type = std::string(fields[2]);
+            if (!entry.device.empty() && !entry.mountpoint.empty())
+            {
+                result.push_back(std::move(entry));
             }
         }
         return result;
@@ -289,6 +355,90 @@ namespace system_watch::collectors
 
         std::unordered_map<std::string, models::DiskCounters> current_map;
         current_map.reserve(current.size());
+
+        struct SpaceUsage
+        {
+            std::uint64_t total{0};
+            std::uint64_t used{0};
+        };
+        std::unordered_map<std::string, SpaceUsage> space_by_device;
+
+        const auto resolveSelected = [this, &selected](const std::string& name) -> std::string
+        {
+            const auto climb = [this, &selected](std::string candidate) -> std::string
+            {
+                for (int depth = 0; depth < 8; ++depth)
+                {
+                    if (selected.contains(candidate))
+                    {
+                        return candidate;
+                    }
+                    const auto it = metadata_.find(candidate);
+                    if (it == metadata_.end() || it->second.parent.empty())
+                    {
+                        break;
+                    }
+                    candidate = it->second.parent;
+                }
+                return {};
+            };
+            const std::string direct = climb(name);
+            if (!direct.empty())
+            {
+                return direct;
+            }
+            for (const auto& descendant : findDescendants(metadata_, {name}))
+            {
+                const std::string resolved = climb(descendant);
+                if (!resolved.empty())
+                {
+                    return resolved;
+                }
+            }
+            return {};
+        };
+
+        if (const auto mounts = utils::readFile("/proc/self/mounts", 1024U * 1024U); mounts.has_value())
+        {
+            std::unordered_set<std::string> seen_devices;
+            for (const auto& mount : parseMounts(*mounts))
+            {
+                if (isPseudoFilesystem(mount.fs_type))
+                {
+                    continue;
+                }
+                if (mount.device.rfind(std::string_view("/dev/"), 0) != 0)
+                {
+                    continue;
+                }
+                const std::string name = normalizedDeviceName(mount.device);
+                if (name.empty() || !seen_devices.insert(name).second)
+                {
+                    continue;
+                }
+                const std::string target = resolveSelected(name);
+                if (target.empty())
+                {
+                    continue;
+                }
+                struct statvfs stats{};
+                if (::statvfs(mount.mountpoint.c_str(), &stats) != 0)
+                {
+                    continue;
+                }
+                const std::uint64_t fragment = stats.f_frsize > 0 ? stats.f_frsize : stats.f_bsize;
+                const std::uint64_t total = static_cast<std::uint64_t>(stats.f_blocks) * fragment;
+                const std::uint64_t free_bytes = static_cast<std::uint64_t>(stats.f_bfree) * fragment;
+                if (total == 0)
+                {
+                    continue;
+                }
+                auto& usage = space_by_device[target];
+                usage.total += total;
+                usage.used += total > free_bytes ? total - free_bytes : 0;
+            }
+        }
+
         for (const auto& counters : current)
         {
             current_map.emplace(counters.name, counters);
@@ -302,6 +452,15 @@ namespace system_watch::collectors
             device.counters = counters;
             device.virtual_device = isVirtual(counters.name);
             device.partition = isPartition(counters.name);
+
+            const auto space = space_by_device.find(counters.name);
+            if (space != space_by_device.end() && space->second.total > 0)
+            {
+                device.space_total_bytes = space->second.total;
+                device.space_used_bytes = space->second.used;
+                device.space_percent = std::clamp(static_cast<double>(space->second.used) / static_cast<double>(space->second.total) * 100.0, 0.0, 100.0);
+                device.space_available = true;
+            }
 
             if (has_previous_ && elapsed > 0.0)
             {

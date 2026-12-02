@@ -14,9 +14,9 @@ processes without leaving the terminal.
   VRAM, temperature, power, and clocks when the driver exposes them.
 - Network: per-interface RX/TX rates, packet rates, cumulative totals, errors,
   drops, link state, loopback/virtual filtering, and interface hiding.
-- Disk I/O: per-device read/write rates, IOPS, busy percentage, and cumulative
-  bytes. Partition and virtual-device selection never double counts parent and
-  child counters.
+- Disk I/O: per-device read/write rates, IOPS, busy percentage, cumulative
+  bytes, and filesystem space usage from mounted filesystems. Partition and
+  virtual-device selection never double counts parent and child counters.
 - Processes: live CPU and memory percentages, user, state, priority, nice,
   resident/virtual memory, CPU time, sorting on every field, filtering,
   search, tree view, thread view, kernel-thread toggle, details overlay, and

@@ -37,6 +37,10 @@ namespace system_watch::models
         double write_iops{0.0};
         double busy_percent{0.0};
         bool busy_available{false};
+        std::uint64_t space_total_bytes{0};
+        std::uint64_t space_used_bytes{0};
+        double space_percent{0.0};
+        bool space_available{false};
     };
 
     struct DiskSnapshot

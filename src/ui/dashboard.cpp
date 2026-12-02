@@ -102,6 +102,21 @@ namespace system_watch::ui
             return buffer;
         }
 
+        std::string diskBusyLabel(const models::DiskDevice& device)
+        {
+            return device.busy_available ? utils::formatPercent(device.busy_percent, 0) : "N/A";
+        }
+
+        std::string diskSpaceLabel(const models::DiskDevice& device)
+        {
+            return device.space_available ? utils::formatPercent(device.space_percent, 0) : "N/A";
+        }
+
+        Role diskSpaceRole(const models::DiskDevice& device)
+        {
+            return device.space_available ? thresholdRole(device.space_percent, Role::Green) : Role::Dim;
+        }
+
         bool useTwoLineEntries(int item_count, int inner_height)
         {
             if (item_count <= 0 || inner_height < 4)
@@ -572,25 +587,32 @@ namespace system_watch::ui
         {
             const auto& device = snapshot.disk->devices[static_cast<std::size_t>(index)];
             const bool selected = focused && index == disk_index_;
+            const std::string space = diskSpaceLabel(device);
+            const Role space_role = diskSpaceRole(device);
+            const int space_width = std::max(4, static_cast<int>(space.size()));
+            const int space_x = x + width - space_width;
+            const int rate_right = space_x - 1;
             renderer.text(x, row, 2, glyph, selected ? Role::Focus : Role::Green);
             const int name_width = std::min(16, std::max(7, width / 4));
             renderer.text(x + 2, row, name_width, device.name, selected ? Role::Focus : Role::Text, selected ? A_BOLD : 0);
             int cursor = x + 2 + name_width + 1;
             renderer.text(cursor, row, 1, renderer.unicode() ? "\u2193" : "R", Role::Green);
             const std::string read = compactRate(device.read_rate);
-            renderer.text(cursor + 1, row, std::max(0, x + width - cursor - 1), read, Role::Green);
-            cursor += 1 + static_cast<int>(read.size());
-            if (cursor < x + width)
+            const int read_space = std::max(0, rate_right - (cursor + 1));
+            renderer.text(cursor + 1, row, read_space, read, Role::Green);
+            cursor += 1 + std::min(static_cast<int>(read.size()), read_space);
+            if (cursor < rate_right - 1)
             {
                 renderer.text(cursor + 1, row, 1, renderer.unicode() ? "\u2191" : "W", Role::Blue);
                 const std::string write = compactRate(device.write_rate);
-                renderer.text(cursor + 2, row, std::max(0, x + width - cursor - 2), write, Role::Blue);
+                renderer.text(cursor + 2, row, std::max(0, rate_right - (cursor + 2)), write, Role::Blue);
             }
+            renderer.textRight(space_x, row, space_width, space, space_role, selected ? A_BOLD : 0);
             ++row;
             if (two_lines && row <= bottom)
             {
                 char buffer[192];
-                std::snprintf(buffer, sizeof(buffer), "%s/%s IOPS  busy %s  %s/%s", utils::formatCount(device.read_iops).c_str(), utils::formatCount(device.write_iops).c_str(), device.busy_available ? utils::formatPercent(device.busy_percent, 0).c_str() : "N/A", compactBytes(device.counters.bytesRead()).c_str(), compactBytes(device.counters.bytesWritten()).c_str());
+                std::snprintf(buffer, sizeof(buffer), "%s/%s IOPS  busy %s  %s/%s", utils::formatCount(device.read_iops).c_str(), utils::formatCount(device.write_iops).c_str(), diskBusyLabel(device).c_str(), compactBytes(device.counters.bytesRead()).c_str(), compactBytes(device.counters.bytesWritten()).c_str());
                 renderer.text(x + 2, row, width - 2, buffer, Role::Dim, selected ? A_BOLD : 0);
                 ++row;
             }
