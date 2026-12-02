@@ -12,17 +12,14 @@ jobs:
     name: Build Fedora package
     runs-on: ubuntu-24.04
     container: fedora:latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install build dependencies
         run: |
           dnf install -y \
             cmake ninja-build gcc-c++ \
             ncurses-devel rpm-build
-
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja \
@@ -30,16 +27,12 @@ jobs:
             -DSYSTEM_WATCH_WERROR=ON \
             -DBUILD_TESTING=ON \
             -DSYSTEM_WATCH_VERSION="${GITHUB_REF_NAME}"
-
       - name: Build
         run: cmake --build build --parallel
-
       - name: Test
         run: ctest --test-dir build --output-on-failure
-
       - name: Build RPM package
         run: cpack --config build/CPackConfig.cmake -B build/packages -G RPM
-
       - name: Attach package to release
         uses: softprops/action-gh-release@v2
         with:

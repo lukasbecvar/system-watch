@@ -4,6 +4,9 @@ from scratch in C++20 with ncursesw. It reads metrics directly from `/proc` and
 `/sys`, draws a live dashboard, and lets you search, sort, inspect, and kill
 processes without leaving the terminal.
 
+## Preview
+![preview](.github/assets/preview.png)
+
 ## Features
 - CPU: aggregate utilization, per-state breakdown, load average, logical and
   physical core counts, average frequency, and package temperature when exposed
