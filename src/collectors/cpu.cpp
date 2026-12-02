@@ -2,10 +2,14 @@
 #include "system_watch/utils/fs.hpp"
 #include "system_watch/utils/parse.hpp"
 #include <algorithm>
+#include <array>
 #include <charconv>
+#include <cmath>
 #include <filesystem>
 #include <set>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 #include <unistd.h>
 
@@ -40,6 +44,39 @@ namespace system_watch::collectors
             times.guest = values[8];
             times.guest_nice = values[9];
             return true;
+        }
+
+        bool readMillidegrees(const std::filesystem::path& path, double& celsius)
+        {
+            const auto content = utils::readTrimmedFile(path.string());
+            if (!content.has_value())
+            {
+                return false;
+            }
+            double millidegrees = 0.0;
+            if (!utils::parseDouble(*content, millidegrees))
+            {
+                return false;
+            }
+            const double value = millidegrees / 1000.0;
+            if (!std::isfinite(value) || value <= 0.0 || value > 200.0)
+            {
+                return false;
+            }
+            celsius = value;
+            return true;
+        }
+
+        bool readHwmonTemperature(const std::filesystem::path& directory, double& celsius)
+        {
+            for (int index = 1; index <= 8; ++index)
+            {
+                if (readMillidegrees(directory / ("temp" + std::to_string(index) + "_input"), celsius))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -274,6 +311,85 @@ namespace system_watch::collectors
         }
     }
 
+    bool CpuCollector::readTemperature(double& celsius)
+    {
+        constexpr std::array<std::string_view, 5> drivers =
+        {
+            "k10temp", "coretemp", "zenpower", "cpu_thermal", "soc_thermal",
+        };
+        std::error_code hwmon_error;
+        const std::filesystem::path hwmon_base("/sys/class/hwmon");
+        std::filesystem::directory_iterator hwmon(hwmon_base, hwmon_error);
+        if (!hwmon_error)
+        {
+            const std::filesystem::directory_iterator end;
+            for (; hwmon != end; hwmon.increment(hwmon_error))
+            {
+                if (hwmon_error)
+                {
+                    break;
+                }
+                const auto name = utils::readTrimmedFile((hwmon->path() / "name").string());
+                if (!name.has_value())
+                {
+                    continue;
+                }
+                const bool is_cpu = std::any_of(drivers.begin(), drivers.end(), [&name](std::string_view driver)
+                {
+                    return *name == driver;
+                });
+                if (is_cpu && readHwmonTemperature(hwmon->path(), celsius))
+                {
+                    return true;
+                }
+            }
+        }
+
+        constexpr std::array<std::string_view, 4> thermal_types =
+        {
+            "x86_pkg_temp", "cpu_thermal", "soc_thermal", "acpitz",
+        };
+        std::error_code thermal_error;
+        const std::filesystem::path thermal_base("/sys/class/thermal");
+        std::filesystem::directory_iterator zone(thermal_base, thermal_error);
+        if (thermal_error)
+        {
+            return false;
+        }
+        std::vector<std::pair<int, std::filesystem::path>> zones;
+        const std::filesystem::directory_iterator zone_end;
+        for (; zone != zone_end; zone.increment(thermal_error))
+        {
+            if (thermal_error)
+            {
+                break;
+            }
+            const auto type = utils::readTrimmedFile((zone->path() / "type").string());
+            if (!type.has_value())
+            {
+                continue;
+            }
+            const auto it = std::find(thermal_types.begin(), thermal_types.end(), *type);
+            if (it == thermal_types.end())
+            {
+                continue;
+            }
+            zones.emplace_back(static_cast<int>(it - thermal_types.begin()), zone->path());
+        }
+        std::sort(zones.begin(), zones.end(), [](const auto& left, const auto& right)
+        {
+            return left.first < right.first;
+        });
+        for (const auto& entry : zones)
+        {
+            if (readMillidegrees(entry.second / "temp", celsius))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     models::CpuSnapshot CpuCollector::collect()
     {
         models::CpuSnapshot snapshot;
@@ -341,6 +457,7 @@ namespace system_watch::collectors
         snapshot.logical_cores = static_cast<int>(snapshot.cores.size() > 0 ? snapshot.cores.size() : (logical > 0 ? logical : 1));
         snapshot.physical_cores = physical_cores_ > 0 ? physical_cores_ : 1;
         readLoadAverage(snapshot.load_average);
+        snapshot.temperature_available = readTemperature(snapshot.temperature_c);
         return snapshot;
     }
 }

@@ -15,7 +15,6 @@ namespace system_watch::ui
     {
         public:
             void render(Renderer& renderer, const Layout& layout, const SystemSnapshot& snapshot, const AppConfig& config, Panel focus);
-            void scrollCores(int delta);
             void cycleGpu(int delta);
             void selectGpu(int index) noexcept { gpu_index_ = index < 0 ? 0 : index; }
             void moveNetwork(int delta, const SystemSnapshot& snapshot, const AppConfig& config);
@@ -36,7 +35,6 @@ namespace system_watch::ui
             void renderDisk(Renderer& renderer, const Rect& rect, const SystemSnapshot& snapshot, bool focused);
             struct NetView{ const models::NetInterface* interface{nullptr}; };
             [[nodiscard]] std::vector<const models::NetInterface*> visibleNetworks(const SystemSnapshot& snapshot, const AppConfig& config) const;
-            int cpu_core_offset_{0};
             int gpu_index_{0};
             int network_index_{0};
             int disk_index_{0};

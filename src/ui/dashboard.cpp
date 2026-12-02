@@ -7,6 +7,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace system_watch::ui
@@ -29,6 +30,33 @@ namespace system_watch::ui
                 return Role::Yellow;
             }
             return normal;
+        }
+
+        Role temperatureRole(double value)
+        {
+            if (value >= 90.0)
+            {
+                return Role::Red;
+            }
+            if (value >= 80.0)
+            {
+                return Role::Yellow;
+            }
+            return Role::Green;
+        }
+
+        void emphasizeSubtitleTemperature(Renderer& renderer, const Rect& rect, std::string_view subtitle, double temperature_c)
+        {
+            char buffer[32];
+            std::snprintf(buffer, sizeof(buffer), "%.0fC", temperature_c);
+            const std::string temperature = buffer;
+            const auto position = subtitle.find(temperature);
+            if (position == std::string_view::npos || static_cast<int>(subtitle.size()) + 4 >= rect.w)
+            {
+                return;
+            }
+            const int start = rect.x + rect.w - 2 - static_cast<int>(subtitle.size());
+            renderer.text(start + static_cast<int>(position), rect.y, static_cast<int>(temperature.size()), temperature, temperatureRole(temperature_c), A_BOLD);
         }
 
         std::string compactBytes(std::uint64_t bytes)
@@ -86,20 +114,6 @@ namespace system_watch::ui
         std::string gbFromKb(std::uint64_t kb)
         {
             return utils::formatBytes(kb * 1024ULL);
-        }
-
-        std::string coreCell(int index, const models::CpuCoreSnapshot& core)
-        {
-            char buffer[32];
-            if (core.usage.valid)
-            {
-                std::snprintf(buffer, sizeof(buffer), "C%02d %3.0f%%", index, core.usage.total);
-            }
-            else
-            {
-                std::snprintf(buffer, sizeof(buffer), "C%02d  --", index);
-            }
-            return buffer;
         }
 
         std::string diskBusyLabel(const models::DiskDevice& device)
@@ -198,14 +212,45 @@ namespace system_watch::ui
         {
             char buffer[128];
             std::snprintf(buffer, sizeof(buffer), "%dC/%dT", cpu->physical_cores, cpu->logical_cores);
-            subtitle = buffer;
+            const std::string base = buffer;
+            std::string frequency;
             if (cpu->average_frequency_mhz > 0.0)
             {
-                std::snprintf(buffer, sizeof(buffer), " %.2fGHz", cpu->average_frequency_mhz / 1000.0);
-                subtitle += buffer;
+                std::snprintf(buffer, sizeof(buffer), "%.2fGHz", cpu->average_frequency_mhz / 1000.0);
+                frequency = buffer;
+            }
+            std::string temperature;
+            if (cpu->temperature_available)
+            {
+                std::snprintf(buffer, sizeof(buffer), "%.0fC", cpu->temperature_c);
+                temperature = buffer;
+            }
+            const std::string details = frequency.empty() ? base : base + " " + frequency;
+            const std::string details_with_temperature = temperature.empty() ? details : details + " " + temperature;
+            const std::string base_with_temperature = temperature.empty() ? base : base + " " + temperature;
+            const auto fits = [&rect](const std::string& candidate)
+            {
+                return static_cast<int>(candidate.size()) + 4 < rect.w;
+            };
+            subtitle = base;
+            if (fits(details_with_temperature))
+            {
+                subtitle = details_with_temperature;
+            }
+            else if (fits(base_with_temperature))
+            {
+                subtitle = base_with_temperature;
+            }
+            else if (!temperature.empty() && fits(temperature))
+            {
+                subtitle = temperature;
             }
         }
         renderer.frame(rect, "CPU", subtitle, Role::Blue, focused);
+        if (cpu && cpu->available && cpu->temperature_available)
+        {
+            emphasizeSubtitleTemperature(renderer, rect, subtitle, cpu->temperature_c);
+        }
         if (!cpu || !cpu->available)
         {
             renderer.text(rect.x + 2, rect.y + 1, rect.w - 4, "CPU statistics unavailable", Role::Dim);
@@ -219,72 +264,66 @@ namespace system_watch::ui
         const Role bar_role = cpu->usage.valid ? thresholdRole(total, Role::Blue) : Role::Blue;
         renderer.bar(x, rect.y + 1, width, total, bar_role, percentLabel(cpu->usage.valid, total), Role::Text);
 
-        if (rect.h >= 5)
-        {
-            std::string summary;
-            if (cpu->usage.valid)
-            {
-                char buffer[192];
-                std::snprintf(buffer, sizeof(buffer), "USR %4.1f  SYS %4.1f  NICE %4.1f  IO %4.1f  IRQ %4.1f" "  SIRQ %4.1f  IDLE %4.1f", cpu->usage.user, cpu->usage.system, cpu->usage.nice, cpu->usage.iowait, cpu->usage.irq, cpu->usage.softirq, cpu->usage.idle);
-                summary = buffer;
-            }
-            else
-            {
-                summary = "Waiting for the next /proc/stat sample...";
-            }
-            renderer.text(x, rect.y + 2, width, summary, Role::Text);
-        }
-
-        if (rect.h >= 6)
-        {
-            char buffer[192];
-            const double freq = cpu->average_frequency_mhz;
-            if (freq > 0.0)
-            {
-                std::snprintf(buffer, sizeof(buffer), "LOAD %.2f %.2f %.2f   %d physical / %d logical   %.2f GHz", cpu->load_average[0], cpu->load_average[1], cpu->load_average[2], cpu->physical_cores, cpu->logical_cores, freq / 1000.0);
-            }
-            else
-            {
-                std::snprintf(buffer, sizeof(buffer), "LOAD %.2f %.2f %.2f   %d physical / %d logical   freq N/A", cpu->load_average[0], cpu->load_average[1], cpu->load_average[2], cpu->physical_cores, cpu->logical_cores);
-            }
-            renderer.text(x, rect.y + 3, width, buffer, Role::Dim);
-        }
-
-        const int core_start = rect.y + 4;
-        if (core_start > bottom || width < 8)
+        const int first_row = rect.y + 2;
+        if (first_row > bottom)
         {
             return;
         }
-        constexpr int kCellWidth = 13;
-        const int columns = std::max(1, (width + 1) / kCellWidth);
-        const int rows = bottom - core_start + 1;
-        const int capacity = columns * rows;
-        const int total_cores = static_cast<int>(cpu->cores.size());
-        const int maximum_offset = std::max(0, total_cores - capacity);
-        cpu_core_offset_ = std::clamp(cpu_core_offset_, 0, maximum_offset);
-
-        int drawn = 0;
-        for (int row = 0; row < rows; ++row)
+        if (!cpu->usage.valid)
         {
-            for (int column = 0; column < columns; ++column)
+            renderer.text(x, first_row, width, "Waiting for the next /proc/stat sample...", Role::Dim);
+            return;
+        }
+
+        int row = first_row;
+        int cursor = x;
+        char buffer[192];
+        if (cpu->temperature_available)
+        {
+            std::snprintf(buffer, sizeof(buffer), "%.0fC", cpu->temperature_c);
+            const std::string temperature = buffer;
+            renderer.text(cursor, row, 5, "TEMP ", Role::Dim);
+            cursor += 5;
+            renderer.text(cursor, row, std::max(0, x + width - cursor), temperature, temperatureRole(cpu->temperature_c), A_BOLD);
+            cursor += static_cast<int>(temperature.size()) + 3;
+        }
+        std::snprintf(buffer, sizeof(buffer), "LOAD %.2f %.2f %.2f", cpu->load_average[0], cpu->load_average[1], cpu->load_average[2]);
+        if (cursor < x + width)
+        {
+            renderer.text(cursor, row, x + width - cursor, buffer, Role::Text);
+        }
+
+        if (++row <= bottom)
+        {
+            const double frequency = cpu->average_frequency_mhz / 1000.0;
+            if (frequency > 0.0)
             {
-                const int index = cpu_core_offset_ + row * columns + column;
-                if (index >= total_cores)
-                {
-                    return;
-                }
-                const auto& core = cpu->cores[static_cast<std::size_t>(index)];
-                const int cell_x = x + column * kCellWidth;
-                const double value = core.usage.valid ? core.usage.total : 0.0;
-                const Role role = core.usage.valid ? thresholdRole(value, Role::Blue) : Role::Dim;
-                renderer.text(cell_x, core_start + row, kCellWidth, coreCell(core.index, core), role);
-                if (core.usage.valid)
-                {
-                    renderer.bar(cell_x + 8, core_start + row, 4, value, role, {}, Role::Text);
-                }
-                (void)drawn;
-                ++drawn;
+                std::snprintf(buffer, sizeof(buffer), "FREQ %.2fGHz   CORES %d phys / %d virt", frequency, cpu->physical_cores, cpu->logical_cores);
             }
+            else
+            {
+                std::snprintf(buffer, sizeof(buffer), "FREQ N/A   CORES %d phys / %d virt", cpu->physical_cores, cpu->logical_cores);
+            }
+            renderer.text(x, row, width, buffer, Role::Text);
+        }
+
+        if (++row <= bottom)
+        {
+            std::snprintf(buffer, sizeof(buffer), "USR %s SYS %s NICE %s IO %s",
+                utils::formatPercent(cpu->usage.user, 1).c_str(),
+                utils::formatPercent(cpu->usage.system, 1).c_str(),
+                utils::formatPercent(cpu->usage.nice, 1).c_str(),
+                utils::formatPercent(cpu->usage.iowait, 1).c_str());
+            renderer.text(x, row, width, buffer, Role::Text);
+        }
+
+        if (++row <= bottom)
+        {
+            std::snprintf(buffer, sizeof(buffer), "IRQ %s SIRQ %s IDLE %s",
+                utils::formatPercent(cpu->usage.irq, 1).c_str(),
+                utils::formatPercent(cpu->usage.softirq, 1).c_str(),
+                utils::formatPercent(cpu->usage.idle, 1).c_str());
+            renderer.text(x, row, width, buffer, Role::Text);
         }
     }
 
@@ -366,13 +405,26 @@ namespace system_watch::ui
         const auto& gpu = snapshot.gpu;
         if (gpu && !gpu->devices.empty())
         {
-            subtitle = std::to_string(gpu_index_ + 1) + "/" + std::to_string(gpu->devices.size());
+            const auto subtitle_index = static_cast<std::size_t>(std::clamp(gpu_index_, 0, static_cast<int>(gpu->devices.size()) - 1));
+            subtitle = std::to_string(subtitle_index + 1) + "/" + std::to_string(gpu->devices.size());
             if (gpu->devices.size() > 1)
             {
                 subtitle += " arrows";
             }
+            if (gpu->devices[subtitle_index].temperature_c.has_value())
+            {
+                subtitle += " " + optionalValue(gpu->devices[subtitle_index].temperature_c, 0, "C");
+            }
         }
         renderer.frame(rect, "GPU", subtitle, Role::Purple, focused);
+        if (gpu && !gpu->devices.empty())
+        {
+            const auto subtitle_index = static_cast<std::size_t>(std::clamp(gpu_index_, 0, static_cast<int>(gpu->devices.size()) - 1));
+            if (gpu->devices[subtitle_index].temperature_c.has_value())
+            {
+                emphasizeSubtitleTemperature(renderer, rect, subtitle, *gpu->devices[subtitle_index].temperature_c);
+            }
+        }
         const int x = rect.x + 2;
         const int width = rect.w - 4;
         if (!config.gpu.enabled || !gpu || !gpu->enabled)
@@ -406,7 +458,7 @@ namespace system_watch::ui
 
         if (row <= bottom)
         {
-            char buffer[192];
+            const std::string utilization_text = device.utilization_percent.has_value() ? utils::formatPercent(utilization, 0) : "N/A";
             const std::string temperature = optionalValue(device.temperature_c, 0, "C");
             std::string power = optionalValue(device.power_w, 1, "W");
             if (device.power_limit_w.has_value() && device.power_w.has_value())
@@ -415,8 +467,26 @@ namespace system_watch::ui
                 std::snprintf(power_buffer, sizeof(power_buffer), "%.1f/%.0fW", *device.power_w, *device.power_limit_w);
                 power = power_buffer;
             }
-            std::snprintf(buffer, sizeof(buffer), "UTIL %s   TEMP %s   PWR %s", device.utilization_percent.has_value() ? utils::formatPercent(utilization, 0).c_str() : "N/A", temperature.c_str(), power.c_str());
-            renderer.text(x, row++, width, buffer, Role::Text);
+            int cursor = x;
+            const auto append = [&](std::string_view value, Role role, int attributes = 0, int gap = 0)
+            {
+                renderer.text(cursor, row, std::max(0, x + width - cursor), value, role, attributes);
+                cursor += static_cast<int>(value.size()) + gap;
+            };
+            append("UTIL ", Role::Dim);
+            append(utilization_text, Role::Text, 0, 3);
+            append("TEMP ", Role::Dim);
+            if (device.temperature_c.has_value())
+            {
+                append(temperature, temperatureRole(*device.temperature_c), A_BOLD, 3);
+            }
+            else
+            {
+                append(temperature, Role::Dim, 0, 3);
+            }
+            append("PWR ", Role::Dim);
+            append(power, Role::Text);
+            ++row;
         }
 
         if (row <= bottom)
@@ -617,11 +687,6 @@ namespace system_watch::ui
                 ++row;
             }
         }
-    }
-
-    void Dashboard::scrollCores(int delta)
-    {
-        cpu_core_offset_ = std::max(0, cpu_core_offset_ + delta);
     }
 
     void Dashboard::cycleGpu(int delta)

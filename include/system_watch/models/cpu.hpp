@@ -54,6 +54,8 @@ namespace system_watch::models
         int physical_cores{0};
         int logical_cores{0};
         double average_frequency_mhz{0.0};
+        double temperature_c{0.0};
+        bool temperature_available{false};
         bool available{false};
     };
 

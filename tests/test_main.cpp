@@ -507,6 +507,11 @@ TEST(LiveCollectors, CpuMemoryNetworkDisk)
     const auto second_cpu = cpu.collect();
     EXPECT_TRUE(second_cpu.available);
     EXPECT_TRUE(second_cpu.usage.valid);
+    if (second_cpu.temperature_available)
+    {
+        EXPECT_GT(second_cpu.temperature_c, 0.0);
+        EXPECT_LT(second_cpu.temperature_c, 200.0);
+    }
     const auto memory = system_watch::collectors::MemoryCollector{}.collect();
     ASSERT_TRUE(memory.available);
     EXPECT_GT(memory.total_kb, 0U);

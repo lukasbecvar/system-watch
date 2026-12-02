@@ -5,9 +5,9 @@ from scratch in C++20 with ncursesw. It reads metrics directly from `/proc` and
 processes without leaving the terminal.
 
 ## Features
-- CPU: aggregate and per-core utilization, user/system/nice/iowait/IRQ
-  breakdown, load average, logical and physical core counts, average
-  frequency, and a scrollable per-core grid.
+- CPU: aggregate utilization, per-state breakdown, load average, logical and
+  physical core counts, average frequency, and package temperature when exposed
+  through hwmon or thermal zones.
 - Memory: used/available/free/cached/buffers/active/inactive/swap, a
   segmented usage bar, and exact values in binary units.
 - GPU: optional NVIDIA NVML and AMD/Intel sysfs providers with utilization,
@@ -91,9 +91,9 @@ the TUI.
 ## Keyboard controls
 | Key | Action |
 | --- | --- |
-| Up / Down | Move the process selection; scroll CPU cores |
+| Up / Down | Move the process selection |
 | Left / Right | Cycle GPU, network, or disk selection |
-| PgUp / PgDn | Page through processes or CPU cores |
+| PgUp / PgDn | Page through processes |
 | Home / End | Jump to the first or last process |
 | Tab / Shift-Tab | Switch between processes and dashboard panels |
 | F1 or `?` | Help |

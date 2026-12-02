@@ -13,11 +13,11 @@ and
 .I /sys
 and displays them with ncursesw.
 .PP
-The dashboard shows aggregate and per-core CPU utilization, memory and swap
-usage, optional GPU metrics, per-interface network throughput, and per-device
-disk I/O and space usage. The process panel lists live processes with CPU and
-memory usage and supports sorting, searching, filtering, a tree view, a thread
-view, a details overlay, and sending SIGKILL after confirmation.
+The dashboard shows aggregate CPU utilization with package temperature,
+memory and swap usage, optional GPU metrics, per-interface network throughput,
+and per-device disk I/O and space usage. The process panel lists live processes
+with CPU and memory usage and supports sorting, searching, filtering, a tree
+view, a thread view, a details overlay, and sending SIGKILL after confirmation.
 .PP
 A background sampler collects all metrics without blocking the interface. A
 failing or unavailable collector, including an unavailable GPU driver, never
@@ -77,14 +77,14 @@ The following keys are active in the main view.
 .TP
 .B Up, Down
 Move the process selection. When a dashboard panel is focused, scroll its
-entries or CPU cores.
+entries.
 .TP
 .B Left, Right
 Cycle the selected GPU, network interface, or disk device while that panel is
 focused.
 .TP
 .B PgUp, PgDn
-Page through the process list or the per-core CPU grid.
+Page through the process list.
 .TP
 .B Home, End
 Jump to the first or last process.

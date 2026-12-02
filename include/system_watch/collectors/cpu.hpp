@@ -19,6 +19,7 @@ namespace system_watch::collectors
             static void readFrequencies(std::vector<models::CpuCoreSnapshot>& cores);
             [[nodiscard]] static int countPhysicalCores(int fallback);
             static void readLoadAverage(double (&out)[3]);
+            [[nodiscard]] static bool readTemperature(double& celsius);
             bool has_previous_{false};
             models::CpuTimes previous_aggregate_;
             std::unordered_map<int, models::CpuTimes> previous_cores_;

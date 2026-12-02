@@ -463,22 +463,6 @@ namespace system_watch
                 }
                 break;
             case Panel::Cpu:
-                if (key == KEY_UP)
-                {
-                    dashboard_.scrollCores(-4);
-                }
-                else if (key == KEY_DOWN)
-                {
-                    dashboard_.scrollCores(4);
-                }
-                else if (key == KEY_PPAGE)
-                {
-                    dashboard_.scrollCores(-16);
-                }
-                else if (key == KEY_NPAGE)
-                {
-                    dashboard_.scrollCores(16);
-                }
                 break;
             case Panel::Gpu:
                 if (key == KEY_UP || key == KEY_LEFT)
@@ -1073,9 +1057,9 @@ namespace system_watch
         const std::vector<std::pair<std::string, std::string>> entries =
         {
             {"Tab / Shift-Tab", "Switch between processes and dashboard panels"},
-            {"Up / Down", "Move selection, scroll CPU cores"},
+            {"Up / Down", "Move selection"},
             {"Left / Right", "Cycle GPU, network, or disk selection"},
-            {"PgUp / PgDn", "Page through processes or CPU cores"},
+            {"PgUp / PgDn", "Page through processes"},
             {"F1 or ?", "This help"},
             {"F2 or o", "Settings; s saves to the configuration file"},
             {"F3 or /", "Search app, command, user, PID, or PPID"},
