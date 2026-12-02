@@ -56,6 +56,18 @@ add_target() {
 
 add_target "$BUILD_DIR"
 
+# Local packaging outputs from ./package.sh (names overridable there)
+PACKAGE_BUILD_DIR="${PACKAGE_BUILD_DIR:-$ROOT_DIR/build-package}"
+PACKAGE_DIR="${PACKAGE_DIR:-$ROOT_DIR/dist}"
+if [[ "$PACKAGE_BUILD_DIR" != /* ]]; then
+    PACKAGE_BUILD_DIR="$ROOT_DIR/$PACKAGE_BUILD_DIR"
+fi
+if [[ "$PACKAGE_DIR" != /* ]]; then
+    PACKAGE_DIR="$ROOT_DIR/$PACKAGE_DIR"
+fi
+add_target "$PACKAGE_BUILD_DIR"
+add_target "$PACKAGE_DIR"
+
 if ((ALL)); then
     shopt -s nullglob
     for path in "$ROOT_DIR"/cmake-build-* "$ROOT_DIR"/out; do
