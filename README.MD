@@ -177,4 +177,4 @@ Downloading and installing with `sudo apt install ./system-watch_*.deb` or
 `sudo dnf install ./system-watch-*.rpm`.
 
 ## License
-MIT. See [LICENSE](LICENSE).
+This software is licensed under the [MIT license](LICENSE).
