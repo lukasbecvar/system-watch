@@ -1,4 +1,4 @@
-# system watch
+# System Watch
 A terminal system monitor and interactive process manager for Linux, written
 from scratch in C++20 with ncursesw. It reads metrics directly from `/proc` and
 `/sys`, draws a live dashboard, and lets you search, sort, inspect, and kill
