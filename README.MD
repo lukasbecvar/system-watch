@@ -198,5 +198,20 @@ configuration to `/usr/local/share/system-watch/default.toml`, and the manual
 page to `/usr/local/share/man/man1/system-watch.1`. Override the prefix with
 `-DCMAKE_INSTALL_PREFIX=...` at configure time.
 
+### DEB / RPM packages
+CPack is configured, so you can build distributable packages locally:
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build
+cpack --config build/CPackConfig.cmake -B build/packages -G DEB   # Debian/Ubuntu
+cpack --config build/CPackConfig.cmake -B build/packages -G RPM   # Fedora/RHEL (needs rpmbuild)
+```
+A GitHub Actions workflow (`.github/workflows/release-packages.yml`) runs on
+`release` (type `created`), builds with warnings as errors, runs the test
+suite, builds both a `.deb` and an `.rpm`, and attaches them to the release
+(`softprops/action-gh-release`). Create a release (e.g. `v1.0.0`) and the
+packages are added automatically; downloading and installing with
+`sudo apt install ./system-watch_*.deb` or `sudo dnf install ./system-watch-*.rpm`.
+
 ## License
 MIT. See [LICENSE](LICENSE).
