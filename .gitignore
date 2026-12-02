@@ -2,6 +2,8 @@
 /build/
 cmake-build-*/
 /out/
+/build-package/
+/dist/
 CMakeUserPresets.json
 /CMakeCache.txt
 /CMakeFiles/

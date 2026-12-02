@@ -152,6 +152,14 @@ cmake --build build
 cpack --config build/CPackConfig.cmake -B build/packages -G DEB   # Debian/Ubuntu
 cpack --config build/CPackConfig.cmake -B build/packages -G RPM   # Fedora/RHEL (needs rpmbuild)
 ```
+A helper script wraps those steps, no release required:
+```sh
+./package.sh                 # DEB + RPM into ./dist
+./package.sh -p DEB          # only Debian package
+./package.sh -p RPM          # only RPM package (needs rpmbuild)
+./package.sh --version 1.2.3 # override the package version
+./package.sh --no-tests      # skip the test suite
+```
 A GitHub Actions workflow (`.github/workflows/release-packages.yml`) runs on
 `release` (type `created`), builds with warnings as errors, runs the test
 suite, builds both a `.deb` and an `.rpm`, and attaches them to the release
