@@ -124,6 +124,7 @@ namespace system_watch::ui
     void Renderer::beginFrame()
     {
         ::erase();
+        in_modal_ = false;
     }
 
     void Renderer::endFrame()
@@ -134,7 +135,7 @@ namespace system_watch::ui
 
     void Renderer::applyRole(Role role, int extra_attributes)
     {
-        const int pair = theme_.pair(role);
+        const int pair = in_modal_ ? theme_.modalPair(role) : theme_.pair(role);
         const int attributes = theme_.attributes(role) | extra_attributes;
         ::attrset(COLOR_PAIR(pair) | attributes);
     }
@@ -248,6 +249,7 @@ namespace system_watch::ui
 
     void Renderer::modal(const Rect& rect, std::string_view title)
     {
+        in_modal_ = true;
         fillRect(rect, Role::Modal);
         frame(rect, title, {}, Role::Title, true);
     }

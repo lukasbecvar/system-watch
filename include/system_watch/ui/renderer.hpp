@@ -45,5 +45,6 @@ namespace system_watch::ui
             Terminal& terminal_;
             Theme& theme_;
             bool unicode_{false};
+            bool in_modal_{false};
     };
 }

@@ -27,11 +27,13 @@ namespace system_watch::ui
         public:
             void initialize(ThemeMode mode, bool allow_color);
             [[nodiscard]] int pair(Role role) const noexcept;
+            [[nodiscard]] int modalPair(Role role) const noexcept;
             [[nodiscard]] int attributes(Role role) const noexcept;
             [[nodiscard]] bool colorEnabled() const noexcept { return color_; }
             [[nodiscard]] ThemeMode mode() const noexcept { return mode_; }
 
         private:
+            static constexpr int kModalPairOffset = 16;
             ThemeMode mode_{ThemeMode::Dark};
             bool color_{false};
     };

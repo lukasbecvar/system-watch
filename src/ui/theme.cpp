@@ -14,17 +14,15 @@ namespace system_watch::ui
         }
         const bool rich = COLORS >= 256;
         const bool light = mode == ThemeMode::Light;
+        const short modal_bg = light ? (rich ? 254 : COLOR_WHITE) : (rich ? 236 : COLOR_BLACK);
         const auto configure = [&](Role role, short fg256, short fg8, short bg)
         {
             const short fg = rich ? fg256 : fg8;
-            if (bg == -1)
-            {
-                ::init_pair(static_cast<short>(static_cast<int>(role) + 1), fg, -1);
-            }
-            else
-            {
-                ::init_pair(static_cast<short>(static_cast<int>(role) + 1), fg, bg);
-            }
+            const short normal_bg = bg == -1 ? static_cast<short>(-1) : bg;
+            ::init_pair(static_cast<short>(static_cast<int>(role) + 1), fg, normal_bg);
+            const bool has_own_background = bg != -1 || role == Role::Selected || role == Role::Modal;
+            const short modal_pair_bg = has_own_background ? normal_bg : modal_bg;
+            ::init_pair(static_cast<short>(kModalPairOffset + static_cast<int>(role) + 1), fg, modal_pair_bg);
         };
 
         if (light)
@@ -40,7 +38,7 @@ namespace system_watch::ui
             configure(Role::Border, 250, COLOR_BLACK, -1);
             configure(Role::Focus, 25, COLOR_BLUE, -1);
             configure(Role::Selected, 231, COLOR_WHITE, rich ? 25 : COLOR_BLUE);
-            configure(Role::Modal, 235, COLOR_BLACK, rich ? 254 : COLOR_WHITE);
+            configure(Role::Modal, 235, COLOR_BLACK, modal_bg);
             configure(Role::Track, 252, COLOR_BLACK, -1);
             configure(Role::Title, 25, COLOR_BLUE, -1);
         }
@@ -57,7 +55,7 @@ namespace system_watch::ui
             configure(Role::Border, 240, COLOR_WHITE, -1);
             configure(Role::Focus, 45, COLOR_CYAN, -1);
             configure(Role::Selected, 255, COLOR_BLACK, rich ? 24 : COLOR_BLUE);
-            configure(Role::Modal, 250, COLOR_WHITE, rich ? 236 : COLOR_BLACK);
+            configure(Role::Modal, 250, COLOR_WHITE, modal_bg);
             configure(Role::Track, 238, COLOR_WHITE, -1);
             configure(Role::Title, 45, COLOR_CYAN, -1);
         }
@@ -70,6 +68,15 @@ namespace system_watch::ui
             return 0;
         }
         return static_cast<int>(role) + 1;
+    }
+
+    int Theme::modalPair(Role role) const noexcept
+    {
+        if (!color_)
+        {
+            return 0;
+        }
+        return kModalPairOffset + static_cast<int>(role) + 1;
     }
 
     int Theme::attributes(Role role) const noexcept
