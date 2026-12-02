@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <optional>
 #include "system_watch/app/config.hpp"
 #include "system_watch/ui/renderer.hpp"
 
@@ -21,6 +23,9 @@ namespace system_watch::ui
         Rect processes;
         Rect footer;
         bool too_small{false};
-        [[nodiscard]] static Layout compute(int width, int height, const AppConfig& config);
+        [[nodiscard]] static Layout compute(
+            int width, int height, const AppConfig& config,
+            std::optional<std::size_t> network_count = std::nullopt,
+            std::optional<std::size_t> disk_count = std::nullopt);
     };
 }

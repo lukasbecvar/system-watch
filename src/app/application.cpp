@@ -13,6 +13,7 @@
 #include <ctime>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -829,7 +830,16 @@ namespace system_watch
             return;
         }
 
-        const Layout layout = Layout::compute(width, height, config_);
+        std::optional<std::size_t> network_count;
+        std::optional<std::size_t> disk_count;
+        if (snapshot_)
+        {
+            network_count = static_cast<std::size_t>(dashboard_.visibleNetworkCount(*snapshot_, config_));
+            disk_count = snapshot_->disk ? snapshot_->disk->devices.size() : std::size_t{0};
+        }
+
+        const Layout layout = Layout::compute(
+            width, height, config_, network_count, disk_count);
         if (config_.general.show_header)
         {
             drawHeader(layout);

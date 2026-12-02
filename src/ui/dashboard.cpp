@@ -101,6 +101,23 @@ namespace system_watch::ui
             }
             return buffer;
         }
+
+        bool useTwoLineEntries(int item_count, int inner_height)
+        {
+            if (item_count <= 0 || inner_height < 4)
+            {
+                return false;
+            }
+            if (inner_height >= item_count * 2)
+            {
+                return true;
+            }
+            if (inner_height >= item_count)
+            {
+                return false;
+            }
+            return true;
+        }
     }
 
     std::vector<const models::NetInterface*> Dashboard::visibleNetworks(const SystemSnapshot& snapshot, const AppConfig& config) const
@@ -127,6 +144,11 @@ namespace system_watch::ui
             result.push_back(&interface);
         }
         return result;
+    }
+
+    int Dashboard::visibleNetworkCount(const SystemSnapshot& snapshot, const AppConfig& config) const
+    {
+        return static_cast<int>(visibleNetworks(snapshot, config).size());
     }
 
     void Dashboard::render(Renderer& renderer, const Layout& layout, const SystemSnapshot& snapshot, const AppConfig& config, Panel focus)
@@ -452,7 +474,7 @@ namespace system_watch::ui
 
         network_index_ = std::clamp(network_index_, 0, static_cast<int>(networks.size()) - 1);
         const int inner_height = rect.h - 2;
-        const bool two_lines = inner_height >= 4;
+        const bool two_lines = useTwoLineEntries(static_cast<int>(networks.size()), inner_height);
         const int lines_per = two_lines ? 2 : 1;
         const int per_page = std::max(1, inner_height / lines_per);
         if (network_index_ < net_scroll_)
@@ -530,7 +552,7 @@ namespace system_watch::ui
 
         disk_index_ = std::clamp(disk_index_, 0, static_cast<int>(snapshot.disk->devices.size()) - 1);
         const int inner_height = rect.h - 2;
-        const bool two_lines = inner_height >= 4;
+        const bool two_lines = useTwoLineEntries(static_cast<int>(snapshot.disk->devices.size()), inner_height);
         const int lines_per = two_lines ? 2 : 1;
         const int per_page = std::max(1, inner_height / lines_per);
         if (disk_index_ < disk_scroll_)

@@ -12,6 +12,7 @@
 #include "system_watch/models/memory.hpp"
 #include "system_watch/models/network.hpp"
 #include "system_watch/models/process.hpp"
+#include "system_watch/ui/layout.hpp"
 #include "system_watch/utils/format.hpp"
 #include <chrono>
 #include <cstdint>
@@ -404,6 +405,47 @@ TEST(Config, ShippedExampleIsValid)
     EXPECT_TRUE(loaded.config.gpu.enabled);
     EXPECT_TRUE(loaded.config.ui.use_unicode);
     EXPECT_TRUE(loaded.config.ui.color);
+}
+
+TEST(Layout, FewNetworkAndDiskRowsGiveSpaceToProcesses)
+{
+    system_watch::AppConfig config;
+    const auto many = system_watch::ui::Layout::compute(120, 40, config, 10, 10);
+    const auto few = system_watch::ui::Layout::compute(120, 40, config, 1, 1);
+    EXPECT_EQ(few.network.h, 3);
+    EXPECT_EQ(few.disk.h, 3);
+    EXPECT_GT(few.processes.h, many.processes.h);
+    EXPECT_GT(few.processes.h, 20);
+}
+
+TEST(Layout, FewRowsOnStandardTerminalGrowProcessList)
+{
+    system_watch::AppConfig config;
+    const auto many = system_watch::ui::Layout::compute(80, 24, config, 10, 10);
+    const auto few = system_watch::ui::Layout::compute(80, 24, config, 1, 1);
+    EXPECT_EQ(few.network.h, 3);
+    EXPECT_EQ(few.disk.h, 3);
+    EXPECT_GT(few.processes.h, many.processes.h);
+}
+
+TEST(Layout, DoesNotShrinkRowsSharedWithGpu)
+{
+    system_watch::AppConfig config;
+    const auto many = system_watch::ui::Layout::compute(70, 40, config, 10, 10);
+    const auto few = system_watch::ui::Layout::compute(70, 40, config, 1, 1);
+    EXPECT_EQ(few.gpu.h, many.gpu.h);
+    EXPECT_LT(few.disk.h, many.disk.h);
+    EXPECT_GT(few.processes.h, many.processes.h);
+}
+
+TEST(Layout, UnknownCountsKeepTheDefaultDashboard)
+{
+    system_watch::AppConfig config;
+    const auto unknown = system_watch::ui::Layout::compute(120, 40, config);
+    const auto many = system_watch::ui::Layout::compute(120, 40, config, 10, 10);
+    EXPECT_EQ(unknown.network.h, many.network.h);
+    EXPECT_EQ(unknown.disk.h, many.disk.h);
+    EXPECT_EQ(unknown.processes.h, many.processes.h);
 }
 
 TEST(Cli, ParsesOptionsAndErrors)

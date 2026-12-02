@@ -22,6 +22,7 @@ namespace system_watch::ui
             void moveDisk(int delta, const SystemSnapshot& snapshot);
             void hideSelectedNetwork(const SystemSnapshot& snapshot, const AppConfig& config);
             void unhideNetworks();
+            [[nodiscard]] int visibleNetworkCount(const SystemSnapshot& snapshot, const AppConfig& config) const;
             [[nodiscard]] int hiddenNetworkCount() const noexcept;
             [[nodiscard]] int selectedGpu() const noexcept { return gpu_index_; }
             [[nodiscard]] int selectedNetwork() const noexcept { return network_index_; }

@@ -104,6 +104,40 @@ namespace system_watch::ui
             return result;
         }
 
+        bool onlyCompactPanels(const std::vector<Panel>& panels)
+        {
+            return !panels.empty() && std::all_of(panels.begin(), panels.end(), [](Panel panel)
+            {
+                return panel == Panel::Network || panel == Panel::Disk;
+            });
+        }
+
+        std::optional<int> compactHeightFor(const std::vector<Panel>& panels, std::optional<std::size_t> network_count, std::optional<std::size_t> disk_count)
+        {
+            std::size_t content_rows = 0;
+            for (Panel panel : panels)
+            {
+                if (panel == Panel::Network)
+                {
+                    if (!network_count.has_value())
+                    {
+                        return std::nullopt;
+                    }
+                    content_rows = std::max(content_rows, *network_count);
+                }
+                else if (panel == Panel::Disk)
+                {
+                    if (!disk_count.has_value())
+                    {
+                        return std::nullopt;
+                    }
+                    content_rows = std::max(content_rows, *disk_count);
+                }
+            }
+            const int visible_rows = static_cast<int>(std::max<std::size_t>(1, content_rows));
+            return 2 + visible_rows;
+        }
+
         std::vector<Group> rowsFor(int width, int dash_height, const AppConfig& config)
         {
             std::vector<Group> rows;
@@ -152,7 +186,7 @@ namespace system_watch::ui
         }
     }
 
-    Layout Layout::compute(int width, int height, const AppConfig& config)
+    Layout Layout::compute(int width, int height, const AppConfig& config, std::optional<std::size_t> network_count, std::optional<std::size_t> disk_count)
     {
         Layout layout;
         if (width < 60 || height < 20)
@@ -218,6 +252,20 @@ namespace system_watch::ui
                     const int shift = std::min(2, heights[0] - 6);
                     heights[0] -= shift;
                     heights[1] += shift;
+                }
+
+                for (std::size_t index = 0; index < rows.size(); ++index)
+                {
+                    if (!onlyCompactPanels(rows[index].panels))
+                    {
+                        continue;
+                    }
+                    const auto compact = compactHeightFor(
+                        rows[index].panels, network_count, disk_count);
+                    if (compact.has_value())
+                    {
+                        heights[index] = std::min(heights[index], *compact);
+                    }
                 }
 
                 int y = dashboard_y;
