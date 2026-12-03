@@ -13,6 +13,7 @@ namespace system_watch::ui
             return;
         }
         const bool rich = COLORS >= 256;
+        rich_ = rich;
         const bool light = mode == ThemeMode::Light;
         const short modal_bg = light ? (rich ? 254 : COLOR_WHITE) : (rich ? 236 : COLOR_BLACK);
         const auto configure = [&](Role role, short fg256, short fg8, short bg)
@@ -90,7 +91,10 @@ namespace system_watch::ui
             case Role::Selected:
                 return color_ ? A_BOLD : (A_BOLD | A_REVERSE);
             case Role::Dim:
-                return A_DIM;
+                // With 256 colors the gray foreground already dims the text.
+                // Adding A_DIM on top darkens it twice in terminals such as
+                // xterm.js (VS Code), which render A_DIM at half opacity.
+                return color_ && rich_ ? 0 : A_DIM;
             default:
                 if (!color_)
                 {

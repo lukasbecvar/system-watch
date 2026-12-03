@@ -37,5 +37,6 @@ namespace system_watch::ui
             static constexpr int kModalPairOffset = 16;
             ThemeMode mode_{ThemeMode::Dark};
             bool color_{false};
+            bool rich_{false};
     };
 }
