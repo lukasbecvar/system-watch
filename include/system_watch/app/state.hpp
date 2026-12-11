@@ -1,16 +1,16 @@
 #pragma once
 
-#include <cstdint>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <vector>
 #include "system_watch/models/cpu.hpp"
 #include "system_watch/models/disk.hpp"
 #include "system_watch/models/gpu.hpp"
 #include "system_watch/models/memory.hpp"
 #include "system_watch/models/network.hpp"
 #include "system_watch/models/process.hpp"
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
 
 namespace system_watch
 {

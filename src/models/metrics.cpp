@@ -22,7 +22,8 @@ namespace system_watch::models
 
     CpuUsage calculateCpuUsage(const CpuTimes& previous, const CpuTimes& current) noexcept
     {
-        const bool reset = current.user < previous.user || current.nice < previous.nice || current.system < previous.system || current.idle < previous.idle || current.iowait < previous.iowait || current.irq < previous.irq || current.softirq < previous.softirq || current.steal < previous.steal;
+        const bool reset = current.user < previous.user || current.nice < previous.nice || current.system < previous.system || current.idle < previous.idle || current.iowait < previous.iowait || current.irq < previous.irq
+            || current.softirq < previous.softirq || current.steal < previous.steal;
         if (reset)
         {
             return {};
@@ -83,7 +84,7 @@ namespace system_watch::models
 
     bool isVirtualDiskName(const std::string& name) noexcept
     {
-        constexpr std::string_view prefixes[] = { "dm-", "md", "loop", "ram", "zram", "nbd", "rbd", "drbd", "fd", "sr",  "bcache", "crypt", "vd"};
+        constexpr std::string_view prefixes[] = { "dm-", "md", "loop", "ram", "zram", "nbd", "rbd", "drbd", "fd", "sr", "bcache", "crypt", "vd"};
         for (const auto prefix : prefixes)
         {
             if (name.starts_with(prefix))

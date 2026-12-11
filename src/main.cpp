@@ -1,8 +1,8 @@
 #include "system_watch/app/application.hpp"
-#include "system_watch/utils/logger.hpp"
+#include "system_watch/app/cli.hpp"
 #include "system_watch/app/config.hpp"
 #include "system_watch/utils/fs.hpp"
-#include "system_watch/app/cli.hpp"
+#include "system_watch/utils/logger.hpp"
 #include <clocale>
 #include <iostream>
 #include <string>

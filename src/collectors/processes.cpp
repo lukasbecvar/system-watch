@@ -8,18 +8,18 @@
 #include <cstdint>
 #include <cstring>
 #include <ctime>
-#include <dirent.h>
 #include <filesystem>
-#include <grp.h>
 #include <limits>
 #include <optional>
-#include <pwd.h>
 #include <string>
+#include <unordered_map>
+#include <vector>
+#include <dirent.h>
+#include <grp.h>
+#include <pwd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <unordered_map>
-#include <vector>
 
 namespace system_watch::collectors
 {
@@ -219,7 +219,8 @@ namespace system_watch::collectors
         return name;
     }
 
-    models::ProcessInfo ProcessCollector::buildProcess(const RawStat& stat, std::uint32_t uid, bool is_thread, const models::ProcessInfo* parent, std::uint64_t total_memory_kb, double elapsed_seconds, const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous)
+    models::ProcessInfo ProcessCollector::buildProcess(const RawStat& stat, std::uint32_t uid, bool is_thread, const models::ProcessInfo* parent, std::uint64_t total_memory_kb, double elapsed_seconds,
+        const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous)
     {
         models::ProcessInfo info;
         info.pid = stat.pid;
@@ -273,7 +274,8 @@ namespace system_watch::collectors
         return info;
     }
 
-    void ProcessCollector::addThreads(std::int32_t pid, const models::ProcessInfo& parent, std::vector<models::ProcessInfo>& out, double elapsed_seconds, bool show_kernel_threads, bool have_previous, const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous)
+    void ProcessCollector::addThreads(std::int32_t pid, const models::ProcessInfo& parent, std::vector<models::ProcessInfo>& out, double elapsed_seconds, bool show_kernel_threads, bool have_previous,
+        const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous)
     {
         const std::string task_path = "/proc/" + std::to_string(pid) + "/task";
         DIR* directory = ::opendir(task_path.c_str());
@@ -476,9 +478,8 @@ namespace system_watch::collectors
             details->cwd = *cwd;
         }
 
-        if (auto status = utils::readFile("/proc/" + std::to_string(pid) + "/status", 256U * 1024U);
-            status.has_value())
-            {
+        if (auto status = utils::readFile("/proc/" + std::to_string(pid) + "/status", 256U * 1024U); status.has_value())
+        {
             std::string_view text = *status;
             while (!text.empty())
             {

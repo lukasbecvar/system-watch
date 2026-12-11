@@ -1,10 +1,10 @@
 #pragma once
 
+#include "system_watch/collectors/gpu/provider.hpp"
+#include "system_watch/models/gpu.hpp"
 #include <memory>
 #include <string>
 #include <vector>
-#include "system_watch/collectors/gpu/provider.hpp"
-#include "system_watch/models/gpu.hpp"
 
 namespace system_watch::collectors::gpu
 {

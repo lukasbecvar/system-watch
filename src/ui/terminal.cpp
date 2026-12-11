@@ -1,7 +1,7 @@
 #include "system_watch/ui/terminal.hpp"
-#include <langinfo.h>
 #include <ncurses.h>
 #include <cstring>
+#include <langinfo.h>
 
 namespace system_watch::ui
 {

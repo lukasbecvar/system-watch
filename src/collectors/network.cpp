@@ -34,7 +34,8 @@ namespace system_watch::collectors
             {
                 return false;
             }
-            if (name.starts_with("veth") || name.starts_with("docker") || name.starts_with("br-") || name.starts_with("virbr") || name.starts_with("tun") || name.starts_with("tap") || name.starts_with("wg") || name.starts_with("tailscale") || name.starts_with("zt") || name.starts_with("vxlan") || name.starts_with("dummy") || name.starts_with("ifb") || name.starts_with("bond"))
+            if (name.starts_with("veth") || name.starts_with("docker") || name.starts_with("br-") || name.starts_with("virbr") || name.starts_with("tun") || name.starts_with("tap") || name.starts_with("wg") || name.starts_with("tailscale")
+                || name.starts_with("zt") || name.starts_with("vxlan") || name.starts_with("dummy") || name.starts_with("ifb") || name.starts_with("bond"))
             {
                 return true;
             }
@@ -75,7 +76,8 @@ namespace system_watch::collectors
             {
                 return utils::parseU64(fields[index], target);
             };
-            if (!parse(0, counters.rx_bytes) || !parse(1, counters.rx_packets) || !parse(2, counters.rx_errors) || !parse(3, counters.rx_dropped) || !parse(8, counters.tx_bytes) || !parse(9, counters.tx_packets) || !parse(10, counters.tx_errors) || !parse(11, counters.tx_dropped))
+            if (!parse(0, counters.rx_bytes) || !parse(1, counters.rx_packets) || !parse(2, counters.rx_errors) || !parse(3, counters.rx_dropped) || !parse(8, counters.tx_bytes) || !parse(9, counters.tx_packets) || !parse(10, counters.tx_errors)
+                || !parse(11, counters.tx_dropped))
             {
                 continue;
             }

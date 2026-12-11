@@ -1,10 +1,10 @@
 #include "system_watch/utils/system_info.hpp"
 #include "system_watch/utils/fs.hpp"
 #include "system_watch/utils/parse.hpp"
-#include <sys/utsname.h>
-#include <unistd.h>
 #include <array>
 #include <cstring>
+#include <sys/utsname.h>
+#include <unistd.h>
 
 namespace system_watch::utils
 {

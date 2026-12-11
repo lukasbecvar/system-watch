@@ -1,9 +1,9 @@
 #pragma once
 
+#include "system_watch/models/cpu.hpp"
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include "system_watch/models/cpu.hpp"
 
 namespace system_watch::collectors
 {

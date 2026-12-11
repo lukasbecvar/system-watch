@@ -1,10 +1,10 @@
 #include "system_watch/collectors/gpu/provider.hpp"
-#include <dlfcn.h>
 #include <algorithm>
 #include <cstring>
 #include <optional>
 #include <string>
 #include <vector>
+#include <dlfcn.h>
 
 namespace system_watch::collectors::gpu
 {
@@ -44,9 +44,7 @@ namespace system_watch::collectors::gpu
                     }
                     constexpr const char* candidates[] =
                     {
-                        "libnvidia-ml.so.1", "libnvidia-ml.so",
-                        "/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1",
-                        "/usr/lib64/libnvidia-ml.so.1", "/usr/lib/libnvidia-ml.so.1"
+                        "libnvidia-ml.so.1", "libnvidia-ml.so", "/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1", "/usr/lib64/libnvidia-ml.so.1", "/usr/lib/libnvidia-ml.so.1"
                     };
                     for (const char* candidate : candidates)
                     {

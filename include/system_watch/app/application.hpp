@@ -1,10 +1,5 @@
 #pragma once
 
-#include <chrono>
-#include <cstdint>
-#include <memory>
-#include <string>
-#include <vector>
 #include "system_watch/app/config.hpp"
 #include "system_watch/app/sampler.hpp"
 #include "system_watch/app/state.hpp"
@@ -17,6 +12,11 @@
 #include "system_watch/ui/terminal.hpp"
 #include "system_watch/ui/theme.hpp"
 #include "system_watch/utils/system_info.hpp"
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace system_watch
 {

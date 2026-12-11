@@ -8,7 +8,8 @@ namespace system_watch
 {
     namespace
     {
-        bool parseInterval(std::string_view value, int& out) {
+        bool parseInterval(std::string_view value, int& out)
+        {
             std::int64_t parsed = 0;
             if (!utils::parseI64(value, parsed) || parsed < 250 || parsed > 60000)
             {

@@ -32,9 +32,8 @@ namespace system_watch::collectors::gpu
                         info.pci_id = card.pci_id;
                         info.name = sysfs::readString(card.device_path + "/product_name").value_or(sysfs::cardLabel(card, "AMD Radeon GPU"));
 
-                        if (auto busy = sysfs::readGpuBusyPercent(card.device_path);
-                            busy.has_value())
-                            {
+                        if (auto busy = sysfs::readGpuBusyPercent(card.device_path); busy.has_value())
+                        {
                             info.utilization_percent = std::clamp(*busy, 0.0, 100.0);
                         }
                         constexpr double mib = 1024.0 * 1024.0;
@@ -42,9 +41,8 @@ namespace system_watch::collectors::gpu
                         {
                             info.memory_total_mb = *total / mib;
                         }
-                        if (auto used = sysfs::readDouble(card.device_path + "/mem_info_vram_used");
-                            used.has_value())
-                            {
+                        if (auto used = sysfs::readDouble(card.device_path + "/mem_info_vram_used"); used.has_value())
+                        {
                             info.memory_used_mb = *used / mib;
                         }
                         info.temperature_c = sysfs::readTemperatureC(card.device_path);

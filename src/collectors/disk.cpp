@@ -6,9 +6,9 @@
 #include <filesystem>
 #include <stack>
 #include <string>
-#include <sys/statvfs.h>
 #include <unordered_set>
 #include <vector>
+#include <sys/statvfs.h>
 
 namespace system_watch::collectors
 {
@@ -36,12 +36,11 @@ namespace system_watch::collectors
 
         bool isPseudoFilesystem(std::string_view fs_type)
         {
-            static const std::unordered_set<std::string_view> excluded = {
-                "proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "cgroup", "cgroup2",
-                "pstore", "securityfs", "debugfs", "tracefs", "bpf", "mqueue",
-                "hugetlbfs", "configfs", "fusectl", "autofs", "binfmt_misc",
-                "rpc_pipefs", "nsfs", "overlay", "efivarfs", "ramfs", "rootfs",
-                "selinuxfs"};
+            static const std::unordered_set<std::string_view> excluded =
+            {
+                "proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "cgroup", "cgroup2", "pstore", "securityfs", "debugfs", "tracefs", "bpf", "mqueue", "hugetlbfs", "configfs", "fusectl", "autofs", "binfmt_misc", "rpc_pipefs", "nsfs", "overlay", "efivarfs",
+                "ramfs", "rootfs", "selinuxfs"
+            };
             return excluded.contains(fs_type);
         }
 
@@ -127,7 +126,8 @@ namespace system_watch::collectors
         return result;
     }
 
-    std::vector<models::DiskCounters> DiskCollector::selectDevices(const std::vector<models::DiskCounters>& all, const DiskCollectorConfig& config, const std::unordered_set<std::string>& virtual_names, const std::unordered_set<std::string>& partition_names)
+    std::vector<models::DiskCounters> DiskCollector::selectDevices(const std::vector<models::DiskCounters>& all, const DiskCollectorConfig& config, const std::unordered_set<std::string>& virtual_names,
+        const std::unordered_set<std::string>& partition_names)
     {
         std::vector<models::DiskCounters> result;
         for (const auto& device : all)

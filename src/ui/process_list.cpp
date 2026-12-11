@@ -492,7 +492,8 @@ namespace system_watch::ui
         {
             for (int index = static_cast<int>(columns.size()) - 1; index >= 0 && command_width < 6; --index)
             {
-                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER" && columns[static_cast<std::size_t>(index)].header != "APP")
+                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER"
+                    && columns[static_cast<std::size_t>(index)].header != "APP")
                 {
                     columns[static_cast<std::size_t>(index)].enabled = false;
                     used = 0;
@@ -667,7 +668,8 @@ namespace system_watch::ui
         {
             for (int index = static_cast<int>(columns.size()) - 1; index >= 0 && command_width < 6; --index)
             {
-                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER" && columns[static_cast<std::size_t>(index)].header != "APP")
+                if (columns[static_cast<std::size_t>(index)].enabled && columns[static_cast<std::size_t>(index)].header != "PID" && columns[static_cast<std::size_t>(index)].header != "CPU%" && columns[static_cast<std::size_t>(index)].header != "USER"
+                    && columns[static_cast<std::size_t>(index)].header != "APP")
                 {
                     columns[static_cast<std::size_t>(index)].enabled = false;
                     used = 0;

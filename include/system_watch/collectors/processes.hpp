@@ -1,11 +1,11 @@
 #pragma once
 
+#include "system_watch/models/process.hpp"
 #include <chrono>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include "system_watch/models/process.hpp"
 
 namespace system_watch::collectors
 {
@@ -46,8 +46,10 @@ namespace system_watch::collectors
                 std::uint64_t starttime{0};
             };
             [[nodiscard]] std::string lookupUser(std::uint32_t uid);
-            [[nodiscard]] models::ProcessInfo buildProcess(const RawStat& stat, std::uint32_t uid, bool is_thread, const models::ProcessInfo* parent, std::uint64_t total_memory_kb, double elapsed_seconds, const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous);
-            void addThreads(std::int32_t pid, const models::ProcessInfo& parent, std::vector<models::ProcessInfo>& out, double elapsed_seconds, bool show_kernel_threads, bool have_previous, const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous);
+            [[nodiscard]] models::ProcessInfo buildProcess(const RawStat& stat, std::uint32_t uid, bool is_thread, const models::ProcessInfo* parent, std::uint64_t total_memory_kb, double elapsed_seconds,
+                const std::unordered_map<std::int32_t, Previous>& old_previous, std::unordered_map<std::int32_t, Previous>& next_previous);
+            void addThreads(std::int32_t pid, const models::ProcessInfo& parent, std::vector<models::ProcessInfo>& out, double elapsed_seconds, bool show_kernel_threads, bool have_previous, const std::unordered_map<std::int32_t, Previous>& old_previous,
+                std::unordered_map<std::int32_t, Previous>& next_previous);
             std::unordered_map<std::int32_t, Previous> previous_;
             std::unordered_map<std::uint32_t, std::string> user_cache_;
             std::chrono::steady_clock::time_point last_collect_{};

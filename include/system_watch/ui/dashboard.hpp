@@ -1,13 +1,13 @@
 #pragma once
 
-#include <memory>
-#include <string>
-#include <vector>
-#include <unordered_set>
 #include "system_watch/app/config.hpp"
 #include "system_watch/app/state.hpp"
 #include "system_watch/ui/layout.hpp"
 #include "system_watch/ui/renderer.hpp"
+#include <memory>
+#include <string>
+#include <unordered_set>
+#include <vector>
 
 namespace system_watch::ui
 {

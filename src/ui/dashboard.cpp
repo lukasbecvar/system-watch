@@ -322,20 +322,14 @@ namespace system_watch::ui
 
         if (++row <= bottom)
         {
-            std::snprintf(buffer, sizeof(buffer), "USR %s SYS %s NICE %s IO %s",
-                utils::formatPercent(cpu->usage.user, 1).c_str(),
-                utils::formatPercent(cpu->usage.system, 1).c_str(),
-                utils::formatPercent(cpu->usage.nice, 1).c_str(),
+            std::snprintf(buffer, sizeof(buffer), "USR %s SYS %s NICE %s IO %s", utils::formatPercent(cpu->usage.user, 1).c_str(), utils::formatPercent(cpu->usage.system, 1).c_str(), utils::formatPercent(cpu->usage.nice, 1).c_str(),
                 utils::formatPercent(cpu->usage.iowait, 1).c_str());
             renderer.text(x, row, width, buffer, Role::Text);
         }
 
         if (++row <= bottom)
         {
-            std::snprintf(buffer, sizeof(buffer), "IRQ %s SIRQ %s IDLE %s",
-                utils::formatPercent(cpu->usage.irq, 1).c_str(),
-                utils::formatPercent(cpu->usage.softirq, 1).c_str(),
-                utils::formatPercent(cpu->usage.idle, 1).c_str());
+            std::snprintf(buffer, sizeof(buffer), "IRQ %s SIRQ %s IDLE %s", utils::formatPercent(cpu->usage.irq, 1).c_str(), utils::formatPercent(cpu->usage.softirq, 1).c_str(), utils::formatPercent(cpu->usage.idle, 1).c_str());
             renderer.text(x, row, width, buffer, Role::Text);
         }
     }
@@ -626,7 +620,9 @@ namespace system_watch::ui
             if (two_lines && row <= bottom)
             {
                 char buffer[192];
-                std::snprintf(buffer, sizeof(buffer), "%s/%s  %s/%s pps  e%llu/%llu  d%llu/%llu%s", compactBytes(interface.counters.rx_bytes).c_str(), compactBytes(interface.counters.tx_bytes).c_str(), utils::formatCount(interface.rx_pps).c_str(), utils::formatCount(interface.tx_pps).c_str(), static_cast<unsigned long long>(interface.counters.rx_errors), static_cast<unsigned long long>(interface.counters.tx_errors), static_cast<unsigned long long>(interface.counters.rx_dropped), static_cast<unsigned long long>(interface.counters.tx_dropped), !renderer.unicode() && !interface.up ? " DOWN" : "");
+                std::snprintf(buffer, sizeof(buffer), "%s/%s  %s/%s pps  e%llu/%llu  d%llu/%llu%s", compactBytes(interface.counters.rx_bytes).c_str(), compactBytes(interface.counters.tx_bytes).c_str(), utils::formatCount(interface.rx_pps).c_str(),
+                    utils::formatCount(interface.tx_pps).c_str(), static_cast<unsigned long long>(interface.counters.rx_errors), static_cast<unsigned long long>(interface.counters.tx_errors), static_cast<unsigned long long>(interface.counters.rx_dropped),
+                    static_cast<unsigned long long>(interface.counters.tx_dropped), !renderer.unicode() && !interface.up ? " DOWN" : "");
                 renderer.text(x + 2, row, width - 2, buffer, Role::Dim, selected ? A_BOLD : 0);
                 ++row;
             }
@@ -702,7 +698,8 @@ namespace system_watch::ui
             if (two_lines && row <= bottom)
             {
                 char buffer[192];
-                std::snprintf(buffer, sizeof(buffer), "%s/%s IOPS  busy %s  %s/%s", utils::formatCount(device.read_iops).c_str(), utils::formatCount(device.write_iops).c_str(), diskBusyLabel(device).c_str(), compactBytes(device.counters.bytesRead()).c_str(), compactBytes(device.counters.bytesWritten()).c_str());
+                std::snprintf(buffer, sizeof(buffer), "%s/%s IOPS  busy %s  %s/%s", utils::formatCount(device.read_iops).c_str(), utils::formatCount(device.write_iops).c_str(), diskBusyLabel(device).c_str(),
+                    compactBytes(device.counters.bytesRead()).c_str(), compactBytes(device.counters.bytesWritten()).c_str());
                 renderer.text(x + 2, row, width - 2, buffer, Role::Dim, selected ? A_BOLD : 0);
                 ++row;
             }

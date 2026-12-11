@@ -149,12 +149,27 @@ namespace system_watch::ui
                 }
             };
             std::vector<Panel> top;
-            if (config.general.show_cpu) top.push_back(Panel::Cpu);
-            if (config.general.show_memory) top.push_back(Panel::Memory);
-            if (config.general.show_gpu) top.push_back(Panel::Gpu);
+            if (config.general.show_cpu)
+            {
+                top.push_back(Panel::Cpu);
+            }
+            if (config.general.show_memory)
+            {
+                top.push_back(Panel::Memory);
+            }
+            if (config.general.show_gpu)
+            {
+                top.push_back(Panel::Gpu);
+            }
             std::vector<Panel> bottom;
-            if (config.general.show_network) bottom.push_back(Panel::Network);
-            if (config.general.show_disk) bottom.push_back(Panel::Disk);
+            if (config.general.show_network)
+            {
+                bottom.push_back(Panel::Network);
+            }
+            if (config.general.show_disk)
+            {
+                bottom.push_back(Panel::Disk);
+            }
 
             if (width >= 78)
             {
@@ -166,15 +181,30 @@ namespace system_watch::ui
             if (dash_height >= 14)
             {
                 std::vector<Panel> row1;
-                if (config.general.show_cpu) row1.push_back(Panel::Cpu);
-                if (config.general.show_memory) row1.push_back(Panel::Memory);
+                if (config.general.show_cpu)
+                {
+                    row1.push_back(Panel::Cpu);
+                }
+                if (config.general.show_memory)
+                {
+                    row1.push_back(Panel::Memory);
+                }
                 add(row1);
                 std::vector<Panel> row2;
-                if (config.general.show_gpu) row2.push_back(Panel::Gpu);
-                if (config.general.show_network) row2.push_back(Panel::Network);
+                if (config.general.show_gpu)
+                {
+                    row2.push_back(Panel::Gpu);
+                }
+                if (config.general.show_network)
+                {
+                    row2.push_back(Panel::Network);
+                }
                 add(row2);
                 std::vector<Panel> row3;
-                if (config.general.show_disk) row3.push_back(Panel::Disk);
+                if (config.general.show_disk)
+                {
+                    row3.push_back(Panel::Disk);
+                }
                 add(row3);
             }
             else
@@ -260,8 +290,7 @@ namespace system_watch::ui
                     {
                         continue;
                     }
-                    const auto compact = compactHeightFor(
-                        rows[index].panels, network_count, disk_count);
+                    const auto compact = compactHeightFor(rows[index].panels, network_count, disk_count);
                     if (compact.has_value())
                     {
                         heights[index] = std::min(heights[index], *compact);

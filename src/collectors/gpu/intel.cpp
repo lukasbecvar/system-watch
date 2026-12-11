@@ -31,7 +31,7 @@ namespace system_watch::collectors::gpu
                         info.provider = "sysfs";
                         info.vendor = "Intel";
                         info.pci_id = card.pci_id;
-                        info.name = sysfs::readString(card.device_path + "/product_name")   .value_or(sysfs::cardLabel(card, "Intel Graphics"));
+                        info.name = sysfs::readString(card.device_path + "/product_name").value_or(sysfs::cardLabel(card, "Intel Graphics"));
 
                         if (auto busy = sysfs::readGpuBusyPercent(card.device_path); busy.has_value())
                         {

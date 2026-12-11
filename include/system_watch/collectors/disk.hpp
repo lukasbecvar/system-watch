@@ -1,12 +1,12 @@
 #pragma once
 
+#include "system_watch/models/disk.hpp"
 #include <chrono>
 #include <string>
-#include <vector>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
-#include "system_watch/models/disk.hpp"
+#include <vector>
 
 namespace system_watch::collectors
 {
@@ -29,7 +29,8 @@ namespace system_watch::collectors
             [[nodiscard]] models::DiskSnapshot collect(const DiskCollectorConfig& config);
             [[nodiscard]] static std::vector<models::DiskCounters> parseDiskStats(std::string_view content);
             [[nodiscard]] static std::vector<MountEntry> parseMounts(std::string_view content);
-            [[nodiscard]] static std::vector<models::DiskCounters> selectDevices(const std::vector<models::DiskCounters>& all, const DiskCollectorConfig& config, const std::unordered_set<std::string>& virtual_names, const std::unordered_set<std::string>& partition_names);
+            [[nodiscard]] static std::vector<models::DiskCounters> selectDevices(const std::vector<models::DiskCounters>& all, const DiskCollectorConfig& config, const std::unordered_set<std::string>& virtual_names,
+                const std::unordered_set<std::string>& partition_names);
 
         private:
             struct Meta

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <string>
-#include <vector>
-#include <string_view>
 #include "system_watch/models/process.hpp"
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace system_watch
 {

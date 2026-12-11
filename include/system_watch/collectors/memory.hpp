@@ -1,7 +1,7 @@
 #pragma once
 
-#include <string_view>
 #include "system_watch/models/memory.hpp"
+#include <string_view>
 
 namespace system_watch::collectors
 {

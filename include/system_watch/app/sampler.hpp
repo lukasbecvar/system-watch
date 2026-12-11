@@ -1,16 +1,16 @@
 #pragma once
 
-#include <atomic>
-#include <mutex>
-#include <thread>
-#include <condition_variable>
 #include "system_watch/app/config.hpp"
 #include "system_watch/app/state.hpp"
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 
 namespace system_watch
 {
     class Sampler
-        {
+    {
         public:
             Sampler(AppConfig config, SystemState& state);
             ~Sampler();

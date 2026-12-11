@@ -1,4 +1,3 @@
-#include <gtest/gtest.h>
 #include "system_watch/app/cli.hpp"
 #include "system_watch/app/config.hpp"
 #include "system_watch/collectors/cpu.hpp"
@@ -14,6 +13,7 @@
 #include "system_watch/models/process.hpp"
 #include "system_watch/ui/layout.hpp"
 #include "system_watch/utils/format.hpp"
+#include <gtest/gtest.h>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -28,7 +28,8 @@ namespace
 {
     using system_watch::models::CpuTimes;
 
-    CpuTimes makeTimes(std::uint64_t user, std::uint64_t nice, std::uint64_t system, std::uint64_t idle, std::uint64_t iowait = 0, std::uint64_t irq = 0, std::uint64_t softirq = 0, std::uint64_t steal = 0, std::uint64_t guest = 0, std::uint64_t guest_nice = 0)
+    CpuTimes makeTimes(std::uint64_t user, std::uint64_t nice, std::uint64_t system, std::uint64_t idle, std::uint64_t iowait = 0, std::uint64_t irq = 0, std::uint64_t softirq = 0, std::uint64_t steal = 0, std::uint64_t guest = 0,
+        std::uint64_t guest_nice = 0)
     {
         CpuTimes times;
         times.user = user;
@@ -468,8 +469,7 @@ TEST(Cli, ParsesOptionsAndErrors)
 {
     const std::vector<std::string> arguments =
     {
-        "system-watch", "--interval=750", "--no-gpu", "--ascii",
-        "--log-level", "debug", "--config", "/tmp/test.toml"
+        "system-watch", "--interval=750", "--no-gpu", "--ascii", "--log-level", "debug", "--config", "/tmp/test.toml"
     };
     std::vector<char*> argv;
     for (const auto& argument : arguments)

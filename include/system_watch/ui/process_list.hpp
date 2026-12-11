@@ -1,12 +1,12 @@
 #pragma once
 
+#include "system_watch/app/config.hpp"
+#include "system_watch/models/process.hpp"
+#include "system_watch/ui/renderer.hpp"
 #include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
-#include "system_watch/app/config.hpp"
-#include "system_watch/models/process.hpp"
-#include "system_watch/ui/renderer.hpp"
 
 namespace system_watch::ui
 {

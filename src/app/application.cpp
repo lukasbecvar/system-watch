@@ -26,7 +26,7 @@ namespace system_watch
     {
         volatile std::sig_atomic_t g_quit_requested = 0;
 
-        void handleSignal(int /*signal*/)
+        void handleSignal(int)
         {
             g_quit_requested = 1;
         }
@@ -509,7 +509,7 @@ namespace system_watch
                 else if (key == KEY_LEFT)
                 {
                     dashboard_.moveDisk(-1, *snapshot_);
-                } 
+                }
                 else if (key == KEY_RIGHT)
                 {
                     dashboard_.moveDisk(1, *snapshot_);
@@ -615,15 +615,13 @@ namespace system_watch
             {
                 direction = -1;
             }
-            else if (key == KEY_RIGHT || key == 'l' || key == '+' || key == ' ' ||
-                     key == '\n' || key == '\r' || key == KEY_ENTER)
+            else if (key == KEY_RIGHT || key == 'l' || key == '+' || key == ' ' || key == '\n' || key == '\r' || key == KEY_ENTER)
             {
                 direction = 1;
             }
             if (direction != 0)
             {
-                config_.general.refresh_interval_ms =
-                    stepRefreshInterval(config_.general.refresh_interval_ms, direction);
+                config_.general.refresh_interval_ms = stepRefreshInterval(config_.general.refresh_interval_ms, direction);
                 updateSampler();
                 setStatus("Refresh interval: " + std::to_string(config_.general.refresh_interval_ms) + " ms");
                 return true;
@@ -875,8 +873,7 @@ namespace system_watch
             disk_count = snapshot_->disk ? snapshot_->disk->devices.size() : std::size_t{0};
         }
 
-        const Layout layout = Layout::compute(
-            width, height, config_, network_count, disk_count);
+        const Layout layout = Layout::compute(width, height, config_, network_count, disk_count);
         if (config_.general.show_header)
         {
             drawHeader(layout);
@@ -933,7 +930,7 @@ namespace system_watch
         }
         renderer_->textRight(1, layout.header.y, width - 2, right, Role::Dim);
         const int second = layout.header.y + 1;
-        if (second >= renderer_->screenHeight()) 
+        if (second >= renderer_->screenHeight())
         {
             return;
         }
@@ -1249,4 +1246,4 @@ namespace system_watch
         renderer_->text(cursor_x, area.y + 2, 1, "_", Role::Focus, A_BLINK);
         renderer_->text(area.x + 2, area.y + 4, area.w - 4, "Enter applies. Esc cancels. Path/command substring match.", Role::Dim);
     }
-    }
+}

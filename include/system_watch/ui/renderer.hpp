@@ -1,11 +1,11 @@
 #pragma once
 
-#include <string>
-#include <utility>
-#include <vector>
-#include <string_view>
 #include "system_watch/ui/terminal.hpp"
 #include "system_watch/ui/theme.hpp"
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace system_watch::ui
 {

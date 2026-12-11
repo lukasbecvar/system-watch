@@ -1,11 +1,11 @@
 #pragma once
 
+#include "system_watch/models/network.hpp"
 #include <chrono>
-#include <vector>
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include "system_watch/models/network.hpp"
+#include <vector>
 
 namespace system_watch::collectors
 {
