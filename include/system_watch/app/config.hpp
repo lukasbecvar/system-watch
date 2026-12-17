@@ -26,7 +26,8 @@ namespace system_watch
 
     struct ProcessConfig
     {
-        models::ProcessSort default_sort{models::ProcessSort::Cpu};
+        models::ProcessSort default_sort{models::ProcessSort::Pid};
+        int refresh_interval_ms{3000};
         bool show_threads{false};
         bool show_kernel_threads{true};
     };

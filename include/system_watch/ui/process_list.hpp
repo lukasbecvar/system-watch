@@ -53,8 +53,8 @@ namespace system_watch::ui
             [[nodiscard]] std::string treePrefix(const Entry& entry) const;
             std::shared_ptr<const models::ProcessSnapshot> snapshot_;
             std::vector<Entry> view_;
-            models::ProcessSort sort_{models::ProcessSort::Cpu};
-            bool descending_{true};
+            models::ProcessSort sort_{models::ProcessSort::Pid};
+            bool descending_{false};
             bool tree_{false};
             std::string search_;
             std::string user_filter_;

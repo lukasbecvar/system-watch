@@ -370,7 +370,7 @@ TEST(Config, ClampsInvalidIntervalAndFallsBackForBadValues)
     EXPECT_EQ(result.config.general.refresh_interval_ms, 250);
     EXPECT_EQ(result.config.general.theme, system_watch::ThemeMode::Dark);
     EXPECT_TRUE(result.config.general.show_cpu);
-    EXPECT_EQ(result.config.processes.default_sort, system_watch::models::ProcessSort::Cpu);
+    EXPECT_EQ(result.config.processes.default_sort, system_watch::models::ProcessSort::Pid);
     EXPECT_GE(result.warnings.size(), 2U);
     std::filesystem::remove(path);
 }
@@ -390,6 +390,7 @@ TEST(Config, RoundTripSave)
     config.general.refresh_interval_ms = 2000;
     config.general.theme = system_watch::ThemeMode::Mono;
     config.processes.default_sort = system_watch::models::ProcessSort::Pid;
+    config.processes.refresh_interval_ms = 5000;
     config.processes.show_threads = true;
     config.disk.show_virtual_devices = true;
     config.gpu.enabled = false;
@@ -401,6 +402,7 @@ TEST(Config, RoundTripSave)
     EXPECT_EQ(loaded.config.general.refresh_interval_ms, 2000);
     EXPECT_EQ(loaded.config.general.theme, system_watch::ThemeMode::Mono);
     EXPECT_EQ(loaded.config.processes.default_sort, system_watch::models::ProcessSort::Pid);
+    EXPECT_EQ(loaded.config.processes.refresh_interval_ms, 5000);
     EXPECT_TRUE(loaded.config.processes.show_threads);
     EXPECT_TRUE(loaded.config.disk.show_virtual_devices);
     EXPECT_FALSE(loaded.config.gpu.enabled);
@@ -418,7 +420,8 @@ TEST(Config, ShippedExampleIsValid)
     }
     EXPECT_EQ(loaded.config.general.refresh_interval_ms, 1000);
     EXPECT_EQ(loaded.config.general.theme, system_watch::ThemeMode::Dark);
-    EXPECT_EQ(loaded.config.processes.default_sort, system_watch::models::ProcessSort::Cpu);
+    EXPECT_EQ(loaded.config.processes.default_sort, system_watch::models::ProcessSort::Pid);
+    EXPECT_EQ(loaded.config.processes.refresh_interval_ms, 3000);
     EXPECT_TRUE(loaded.config.gpu.enabled);
     EXPECT_TRUE(loaded.config.ui.use_unicode);
     EXPECT_TRUE(loaded.config.ui.color);

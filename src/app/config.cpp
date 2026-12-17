@@ -328,6 +328,7 @@ namespace system_watch
                 {"general.show_network", true},
                 {"general.show_disk", true},
                 {"processes.default_sort", true},
+                {"processes.refresh_interval_ms", true},
                 {"processes.show_threads", true},
                 {"processes.show_kernel_threads", true},
                 {"network.show_loopback", true},
@@ -509,12 +510,13 @@ namespace system_watch
         const auto sort = processSortFromString(sort_name, sort_ok);
         if (!sort_ok)
         {
-            result.warnings.push_back("unknown process sort '" + sort_name + "'; using cpu");
+            result.warnings.push_back("unknown process sort '" + sort_name + "'; using pid");
         }
         else
         {
             config.processes.default_sort = sort;
         }
+        applyInteger(values, "processes.refresh_interval_ms", config.processes.refresh_interval_ms, 250, 60000, result.warnings);
         applyBoolean(values, "processes.show_threads", config.processes.show_threads, result.warnings);
         applyBoolean(values, "processes.show_kernel_threads", config.processes.show_kernel_threads, result.warnings);
         applyBoolean(values, "network.show_loopback", config.network.show_loopback, result.warnings);
@@ -555,6 +557,7 @@ namespace system_watch
         out << "show_disk = " << (config.general.show_disk ? "true" : "false") << "\n\n";
         out << "[processes]\n";
         out << "default_sort = \"" << processSortToString(config.processes.default_sort) << "\"\n";
+        out << "refresh_interval_ms = " << config.processes.refresh_interval_ms << '\n';
         out << "show_threads = " << (config.processes.show_threads ? "true" : "false") << '\n';
         out << "show_kernel_threads = " << (config.processes.show_kernel_threads ? "true" : "false") << "\n\n";
         out << "[network]\n";

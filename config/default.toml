@@ -23,7 +23,12 @@ show_disk = true
 
 [processes]
 # initial process sort: cpu, memory, res, virtual, pid, user, priority, nice, state, cpu_time, or command
-default_sort = "cpu"
+default_sort = "pid"
+
+# how often the process list picks up new data, in milliseconds. Valid range: 250-60000
+# kept slower than general.refresh_interval_ms so rows do not jump around while browsing;
+# the list also holds still for a moment after you move the selection
+refresh_interval_ms = 3000
 
 # show one row per thread. Thread rows are nested under their process in tree view and share the process memory counters
 show_threads = false

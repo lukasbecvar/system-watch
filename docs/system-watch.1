@@ -227,7 +227,12 @@ Short aliases such as
 and
 .I rss
 are also accepted. Default
-.IR cpu .
+.IR pid .
+.TP
+.B processes.refresh_interval_ms
+How often the process list picks up new data, in milliseconds, 250 to 60000.
+Kept slower than the sampling interval so rows do not jump while browsing; the
+list also holds still briefly after the selection moves. Default 3000.
 .TP
 .B processes.show_threads
 Show one row per thread. Threads are nested under their process in tree view

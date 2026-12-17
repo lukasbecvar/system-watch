@@ -118,5 +118,9 @@ namespace system_watch
             std::string status_message_;
             bool status_warning_{false};
             std::chrono::steady_clock::time_point status_expiry_{};
+            static constexpr std::chrono::milliseconds kProcessBrowseHold{2000};
+            std::chrono::steady_clock::time_point last_process_refresh_{};
+            std::chrono::steady_clock::time_point last_process_input_{};
+            bool force_process_refresh_{false};
     };
 }
