@@ -16,6 +16,7 @@ namespace system_watch::ui
         int w{0};
         int h{0};
         [[nodiscard]] bool valid() const noexcept { return w > 0 && h > 0; }
+        [[nodiscard]] bool contains(int px, int py) const noexcept { return px >= x && px < x + w && py >= y && py < y + h; }
         [[nodiscard]] int innerWidth() const noexcept { return w - 2; }
         [[nodiscard]] int innerHeight() const noexcept { return h - 2; }
     };

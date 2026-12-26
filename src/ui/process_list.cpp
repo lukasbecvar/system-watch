@@ -420,6 +420,29 @@ namespace system_watch::ui
         }
     }
 
+    void ProcessList::scrollView(int delta)
+    {
+        if (view_.empty())
+        {
+            return;
+        }
+        const int count = static_cast<int>(view_.size());
+        scroll_ = std::clamp(scroll_ + delta, 0, std::max(0, count - last_rows_));
+        // Keep the selection on screen so the next render does not scroll back.
+        selection_ = std::clamp(selection_, scroll_, std::min(count, scroll_ + last_rows_) - 1);
+    }
+
+    bool ProcessList::selectVisibleRow(int row)
+    {
+        const int index = scroll_ + row;
+        if (row < 0 || row >= last_rows_ || index >= static_cast<int>(view_.size()))
+        {
+            return false;
+        }
+        selection_ = index;
+        return true;
+    }
+
     void ProcessList::ensureVisible(int rows)
     {
         last_rows_ = std::max(1, rows);

@@ -12,12 +12,14 @@
 #include "system_watch/models/network.hpp"
 #include "system_watch/models/process.hpp"
 #include "system_watch/ui/layout.hpp"
+#include "system_watch/ui/process_list.hpp"
 #include "system_watch/utils/format.hpp"
 #include <gtest/gtest.h>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <set>
 #include <string>
 #include <thread>
@@ -569,6 +571,34 @@ TEST(LiveCollectors, ProcessesAndDetails)
     EXPECT_EQ(details->pid, static_cast<std::int32_t>(::getpid()));
     EXPECT_FALSE(details->command.empty());
     EXPECT_FALSE(details->state.empty());
+}
+
+TEST(ProcessList, ScrollAndRowSelectionStayInBounds)
+{
+    system_watch::ui::ProcessList list;
+    list.scrollView(3);
+    EXPECT_FALSE(list.selectVisibleRow(0));
+
+    auto snapshot = std::make_shared<system_watch::models::ProcessSnapshot>();
+    for (int pid = 1; pid <= 10; ++pid)
+    {
+        system_watch::models::ProcessInfo process;
+        process.pid = pid;
+        snapshot->processes.push_back(process);
+    }
+    list.setSnapshot(snapshot);
+
+    // Before the first render the viewport is a single row.
+    list.scrollView(3);
+    EXPECT_EQ(list.selectedPid(), 4);
+    EXPECT_TRUE(list.selectVisibleRow(0));
+    EXPECT_EQ(list.selectedPid(), 4);
+    EXPECT_FALSE(list.selectVisibleRow(1));
+    EXPECT_FALSE(list.selectVisibleRow(-1));
+    list.scrollView(100);
+    EXPECT_EQ(list.selectedPid(), 10);
+    list.scrollView(-100);
+    EXPECT_EQ(list.selectedPid(), 1);
 }
 
 TEST(LiveCollectors, GpuManagerNeverThrows)

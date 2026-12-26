@@ -311,7 +311,7 @@ namespace system_watch
                 return "Up/Down select   Left/Right refresh   Enter toggle   s save   Esc close";
             case Overlay::SortMenu:
                 return "Up/Down select   Enter apply   r reverse   Esc close";
-            case Overlay::Details: return "Space/Esc close   details refresh every sample";
+            case Overlay::Details: return "Space/Esc/click close   details refresh every sample";
             case Overlay::ConfirmKill: return "y confirm SIGKILL   n/Esc cancel";
             case Overlay::Prompt: return "Enter apply   Esc cancel";
             case Overlay::None: break;
@@ -324,6 +324,11 @@ namespace system_watch
         if (key == KEY_RESIZE)
         {
             terminal_.updateSize();
+            return true;
+        }
+        if (key == KEY_MOUSE)
+        {
+            handleMouse();
             return true;
         }
         if (key == KEY_F(10))
@@ -441,6 +446,46 @@ namespace system_watch
             return true;
         }
         return handleDashboardKey(key);
+    }
+
+    void Application::handleMouse()
+    {
+        MEVENT event{};
+        if (::getmouse(&event) != OK)
+        {
+            return;
+        }
+        const bool click = (event.bstate & BUTTON1_PRESSED) != 0;
+        if (overlay_ != Overlay::None)
+        {
+            if (click && (overlay_ == Overlay::Details || overlay_ == Overlay::Help))
+            {
+                overlay_ = Overlay::None;
+            }
+            return;
+        }
+        if (!process_area_.contains(event.x, event.y))
+        {
+            return;
+        }
+        last_process_input_ = std::chrono::steady_clock::now();
+        if ((event.bstate & BUTTON4_PRESSED) != 0)
+        {
+            process_list_.scrollView(-kWheelRows);
+        }
+        else if ((event.bstate & BUTTON5_PRESSED) != 0)
+        {
+            process_list_.scrollView(kWheelRows);
+        }
+        else if (click)
+        {
+            focus_ = Panel::Processes;
+            // The first process row follows the frame border and column header.
+            if (process_list_.selectVisibleRow(event.y - process_area_.y - 2))
+            {
+                openDetails();
+            }
+        }
     }
 
     bool Application::handleDashboardKey(int key)
@@ -871,6 +916,7 @@ namespace system_watch
             return;
         }
         renderer_->beginFrame();
+        process_area_ = Rect{};
         const int width = renderer_->screenWidth();
         const int height = renderer_->screenHeight();
 
@@ -902,6 +948,7 @@ namespace system_watch
         if (snapshot_)
         {
             dashboard_.render(*renderer_, layout, *snapshot_, config_, focus == Panel::Processes ? Panel::None : focus);
+            process_area_ = layout.processes;
             process_list_.render(*renderer_, layout.processes, focus == Panel::Processes);
         }
 
@@ -1080,6 +1127,7 @@ namespace system_watch
             {"Up / Down", "Move selection"},
             {"Left / Right", "Cycle GPU, network, or disk selection"},
             {"PgUp / PgDn", "Page through processes"},
+            {"Mouse", "Click a process for details, wheel scrolls the list"},
             {"F1 or ?", "This help"},
             {"F2 or o", "Settings; s saves to the configuration file"},
             {"F3 or /", "Search app, command, user, PID, or PPID"},

@@ -98,6 +98,8 @@ the TUI.
 | Left / Right | Cycle GPU, network, or disk selection |
 | PgUp / PgDn | Page through processes |
 | Home / End | Jump to the first or last process |
+| Mouse click | Show details of the clicked process; click again to close |
+| Mouse wheel | Scroll the process list |
 | Tab / Shift-Tab | Switch between processes and dashboard panels |
 | F1 or `?` | Help |
 | F2 or `o` | Settings (refresh interval, threads, kernel threads, GPU, loopback, Unicode, colors, compact mode, reclaimable cache) |
@@ -111,6 +113,8 @@ the TUI.
 | `U` | Restore hidden network interfaces |
 | `h` | Hide the selected network interface (network panel focused) |
 | F10 or `q` | Quit |
+While the mouse is captured, hold Shift to select text in most terminals.
+
 Inside the settings overlay, Up/Down selects a row, Enter/Space toggles it,
 and Left/Right changes the refresh interval. `s` saves the current settings to
 the active configuration file, and Esc closes the overlay. Settings apply

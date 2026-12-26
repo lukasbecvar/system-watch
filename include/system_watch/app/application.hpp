@@ -67,6 +67,7 @@ namespace system_watch
             void drawConfirmKill(const Rect& area);
             void drawPrompt(const Rect& area);
             [[nodiscard]] bool handleKey(int key);
+            void handleMouse();
             [[nodiscard]] bool handlePrompt(int key);
             [[nodiscard]] bool handleSettings(int key);
             [[nodiscard]] bool handleSortMenu(int key);
@@ -112,12 +113,14 @@ namespace system_watch
             std::int32_t kill_pid_{-1};
             std::string kill_command_;
             Panel focus_{Panel::Processes};
+            Rect process_area_{};
             bool paused_{false};
             bool running_{true};
             bool dirty_{true};
             std::string status_message_;
             bool status_warning_{false};
             std::chrono::steady_clock::time_point status_expiry_{};
+            static constexpr int kWheelRows{3};
             static constexpr std::chrono::milliseconds kProcessBrowseHold{2000};
             std::chrono::steady_clock::time_point last_process_refresh_{};
             std::chrono::steady_clock::time_point last_process_input_{};

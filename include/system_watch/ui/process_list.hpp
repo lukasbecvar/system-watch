@@ -26,6 +26,8 @@ namespace system_watch::ui
             void pageSelection(int direction);
             void selectFirst();
             void selectLast();
+            void scrollView(int delta);
+            [[nodiscard]] bool selectVisibleRow(int row);
             [[nodiscard]] const models::ProcessInfo* selected() const;
             [[nodiscard]] std::int32_t selectedPid() const;
             [[nodiscard]] std::size_t visibleCount() const noexcept { return view_.size(); }

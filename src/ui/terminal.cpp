@@ -23,6 +23,9 @@ namespace system_watch::ui
         ::intrflush(stdscr, FALSE);
         ::curs_set(0);
         ::set_escdelay(25);
+        // Report presses immediately instead of waiting to detect a full click.
+        ::mouseinterval(0);
+        ::mousemask(BUTTON1_PRESSED | BUTTON4_PRESSED | BUTTON5_PRESSED, nullptr);
         color_ = ::has_colors();
         if (color_)
         {
