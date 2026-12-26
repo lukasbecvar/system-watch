@@ -19,7 +19,7 @@ if(SYSTEM_WATCH_VERSION STREQUAL "")
 endif()
 
 if(SYSTEM_WATCH_VERSION STREQUAL "")
-    set(SYSTEM_WATCH_VERSION "1.2.0")
+    set(SYSTEM_WATCH_VERSION "1.2.1")
 endif()
 
 string(REGEX REPLACE "^v" "" SYSTEM_WATCH_VERSION "${SYSTEM_WATCH_VERSION}")
@@ -27,7 +27,7 @@ string(REGEX MATCH "^[0-9]+(\.[0-9]+)*" _system_watch_version_match "${SYSTEM_WA
 if(_system_watch_version_match)
     set(SYSTEM_WATCH_VERSION "${_system_watch_version_match}")
 else()
-    set(SYSTEM_WATCH_VERSION "1.2.0")
+    set(SYSTEM_WATCH_VERSION "1.2.1")
 endif()
 
 project(system-watch
