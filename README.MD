@@ -170,20 +170,29 @@ A helper script wraps those steps, no release required:
 ./package.sh --no-tests      # skip the test suite
 ```
 The `.github/workflows/tests.yml` workflow builds with warnings as errors and
-runs the test suite on every push and pull request.
+runs the test suite on x86_64 and ARM64 on every push and pull request.
 
-Two GitHub Actions workflows run on `release` (type `created`), build with
-warnings as errors, run the test suite, and attach packages to the release
+Three GitHub Actions workflows run on `release` (type `created`), build with
+warnings as errors, run the test suite, and attach files for x86_64 and ARM64
+to the release
 (`softprops/action-gh-release`). Create a release (e.g. `v1.0.0`) and the
-packages are added automatically:
+files are added automatically:
 
 - `.github/workflows/distribute-release-debian.yml` — Ubuntu 24.04 builds a `.deb`
   (`dpkg-deb`, no `rpmbuild` needed).
 - `.github/workflows/distribute-release-fedora.yml` — Fedora container builds a
   native `.rpm` (`rpm-build`; `ncurses-devel`), avoiding an Ubuntu-built RPM.
+- `.github/workflows/distribute-release-binary.yml` — plain executables
+  `system-watch-linux-x86_64` and `system-watch-linux-arm64`.
 
 Downloading and installing with `sudo apt install ./system-watch_*.deb` or
-`sudo dnf install ./system-watch-*.rpm`.
+`sudo dnf install ./system-watch-*.rpm`. Pick the file for your architecture.
+
+The plain binary needs no installation, only glibc 2.38 or newer and ncurses 6:
+```sh
+chmod +x system-watch-linux-x86_64
+./system-watch-linux-x86_64
+```
 
 ## License
 This software is licensed under the [MIT license](LICENSE).

@@ -158,6 +158,8 @@ set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 set(CPACK_RPM_PACKAGE_LICENSE "MIT")
 set(CPACK_RPM_PACKAGE_GROUP "Applications/System")
 set(CPACK_RPM_PACKAGE_AUTOREQ ON)
+# include the architecture in the name so x86_64 and arm64 packages do not collide
+set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
 include(CPack)
 
 message(STATUS "system-watch ${PROJECT_VERSION}")

@@ -9,8 +9,16 @@ permissions:
 
 jobs:
   rpm:
-    name: Build Fedora package
-    runs-on: ubuntu-24.04
+    name: Build Fedora package (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     container: fedora:latest
     steps:
       - name: Checkout
