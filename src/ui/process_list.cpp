@@ -428,7 +428,6 @@ namespace system_watch::ui
         }
         const int count = static_cast<int>(view_.size());
         scroll_ = std::clamp(scroll_ + delta, 0, std::max(0, count - last_rows_));
-        // Keep the selection on screen so the next render does not scroll back.
         selection_ = std::clamp(selection_, scroll_, std::min(count, scroll_ + last_rows_) - 1);
     }
 

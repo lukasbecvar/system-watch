@@ -480,7 +480,7 @@ namespace system_watch
         else if (click)
         {
             focus_ = Panel::Processes;
-            // The first process row follows the frame border and column header.
+            // the first process row follows the frame border and column header
             if (process_list_.selectVisibleRow(event.y - process_area_.y - 2))
             {
                 openDetails();

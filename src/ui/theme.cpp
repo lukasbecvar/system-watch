@@ -91,7 +91,6 @@ namespace system_watch::ui
             case Role::Selected:
                 return color_ ? A_BOLD : (A_BOLD | A_REVERSE);
             case Role::Dim:
-                // 256-color gray already dims, A_DIM on top doubles it in xterm.js (VS Code)
                 return color_ && rich_ ? 0 : A_DIM;
             default:
                 if (!color_)

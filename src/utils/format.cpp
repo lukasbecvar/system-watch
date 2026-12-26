@@ -22,7 +22,7 @@ namespace system_watch::utils
                 {1024.0 * 1024.0, "MiB"},
                 {1024.0 * 1024.0 * 1024.0, "GiB"},
                 {1024.0 * 1024.0 * 1024.0 * 1024.0, "TiB"},
-                {1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0, "PiB"},
+                {1024.0 * 1024.0 * 1024.0 * 1024.0 * 1024.0, "PiB"}
             };
             const double value = static_cast<double>(bytes);
             std::size_t index = 0;

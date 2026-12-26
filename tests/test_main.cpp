@@ -30,8 +30,7 @@ namespace
 {
     using system_watch::models::CpuTimes;
 
-    CpuTimes makeTimes(std::uint64_t user, std::uint64_t nice, std::uint64_t system, std::uint64_t idle, std::uint64_t iowait = 0, std::uint64_t irq = 0, std::uint64_t softirq = 0, std::uint64_t steal = 0, std::uint64_t guest = 0,
-        std::uint64_t guest_nice = 0)
+    CpuTimes makeTimes(std::uint64_t user, std::uint64_t nice, std::uint64_t system, std::uint64_t idle, std::uint64_t iowait = 0, std::uint64_t irq = 0, std::uint64_t softirq = 0, std::uint64_t steal = 0, std::uint64_t guest = 0, std::uint64_t guest_nice = 0)
     {
         CpuTimes times;
         times.user = user;
@@ -169,9 +168,7 @@ TEST(ProcessMetrics, CpuPercent)
 
 TEST(ProcessCollector, ParsesStatWithSpacesInCommand)
 {
-    const std::string line =
-        "1234 (my proc) S 1 2 3 4 5 2097152 7 8 9 10 11 12 13 14 15 16 17 "
-        "18 19 20 21";
+    const std::string line = "1234 (my proc) S 1 2 3 4 5 2097152 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21";
     system_watch::collectors::ProcessCollector::RawStat stat;
     ASSERT_TRUE(system_watch::collectors::ProcessCollector::parseStat(line, stat));
     EXPECT_EQ(stat.pid, 1234);
@@ -588,7 +585,7 @@ TEST(ProcessList, ScrollAndRowSelectionStayInBounds)
     }
     list.setSnapshot(snapshot);
 
-    // Before the first render the viewport is a single row.
+    // before the first render the viewport is a single row
     list.scrollView(3);
     EXPECT_EQ(list.selectedPid(), 4);
     EXPECT_TRUE(list.selectVisibleRow(0));

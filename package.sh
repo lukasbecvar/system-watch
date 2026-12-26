@@ -58,9 +58,7 @@ need_value() {
     fi
 }
 
-# env-provided generators (space-separated)
 if [[ -n "${PACKAGE_GENERATORS:-}" ]]; then
-    # shellcheck disable=SC2206
     PACKAGE_GENERATORS=( ${PACKAGE_GENERATORS} )
 fi
 
@@ -101,7 +99,6 @@ if [[ ${#PACKAGE_GENERATORS[@]} -eq 0 ]]; then
     PACKAGE_GENERATORS=(DEB RPM)
 fi
 
-# Normalize generator names to upper case.
 for index in "${!PACKAGE_GENERATORS[@]}"; do
     PACKAGE_GENERATORS[$index]="$(printf '%s' "${PACKAGE_GENERATORS[$index]}" | tr '[:lower:]' '[:upper:]')"
 done

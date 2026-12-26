@@ -56,7 +56,7 @@ add_target() {
 
 add_target "$BUILD_DIR"
 
-# Local packaging outputs from ./package.sh (names overridable there)
+# local packaging outputs from ./package.sh (names overridable there)
 PACKAGE_BUILD_DIR="${PACKAGE_BUILD_DIR:-$ROOT_DIR/build-package}"
 PACKAGE_DIR="${PACKAGE_DIR:-$ROOT_DIR/dist}"
 if [[ "$PACKAGE_BUILD_DIR" != /* ]]; then
