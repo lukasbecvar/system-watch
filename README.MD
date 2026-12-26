@@ -72,7 +72,9 @@ cmake --build build
 
 ## Run
 ```sh
-./build/system-watch
+./start.sh               # build if needed, then run
+./start.sh --no-gpu      # arguments are passed to system-watch
+./build/system-watch     # run an existing build directly
 ```
 Useful command-line options:
 ```text
