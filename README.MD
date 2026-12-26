@@ -163,6 +163,9 @@ A helper script wraps those steps, no release required:
 ./package.sh --version 1.2.3 # override the package version
 ./package.sh --no-tests      # skip the test suite
 ```
+The `.github/workflows/tests.yml` workflow builds with warnings as errors and
+runs the test suite on every push and pull request.
+
 Two GitHub Actions workflows run on `release` (type `created`), build with
 warnings as errors, run the test suite, and attach packages to the release
 (`softprops/action-gh-release`). Create a release (e.g. `v1.0.0`) and the
