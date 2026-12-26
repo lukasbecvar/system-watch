@@ -144,6 +144,29 @@ continues normally. Use `--no-gpu` or `[gpu] enabled = false` to skip GPU
 collection entirely.
 
 ## Install
+Ready-made files for x86_64 and ARM64 are attached to every
+[release](https://github.com/lukasbecvar/system-watch/releases/latest). The
+commands below install version 1.2.1; change `VERSION` to install another one.
+All variants provide `sysw` as a short alias for `system-watch`.
+### Debian / Ubuntu
+Requires Ubuntu 24.04, Debian 13, or newer.
+```sh
+VERSION=1.2.1
+ARCH=$(dpkg --print-architecture)   # amd64 or arm64
+wget "https://github.com/lukasbecvar/system-watch/releases/download/${VERSION}/system-watch_${VERSION}_${ARCH}.deb"
+sudo apt install "./system-watch_${VERSION}_${ARCH}.deb"
+```
+To uninstall, run `sudo apt remove system-watch`.
+### Fedora
+Packages are built on the latest Fedora release.
+```sh
+VERSION=1.2.1
+ARCH=$(uname -m)   # x86_64 or aarch64
+sudo dnf install "https://github.com/lukasbecvar/system-watch/releases/download/${VERSION}/system-watch-${VERSION}-1.${ARCH}.rpm"
+```
+To uninstall, run `sudo dnf remove system-watch`.
+### From source
+[Build](#build) the project first, then run:
 ```sh
 sudo cmake --install build
 ```
@@ -151,9 +174,18 @@ By default this installs the executable to `/usr/local/bin`, the example
 configuration to `/usr/local/share/system-watch/default.toml`, and the manual
 page to `/usr/local/share/man/man1/system-watch.1`. Override the prefix with
 `-DCMAKE_INSTALL_PREFIX=...` at configure time.
-A short alias `sysw` is provided as a symlink to `system-watch`, so both
-`system-watch` and `sysw` run the same binary (`sysw --version`, etc.).
-### DEB / RPM packages
+### Manual binary installation
+The standalone binary works on other distributions with glibc 2.38 or newer and
+ncurses 6. It does not include the manual page or the example configuration.
+```sh
+ARCH=x86_64   # or arm64
+wget "https://github.com/lukasbecvar/system-watch/releases/latest/download/system-watch-linux-${ARCH}"
+sudo install -m 755 "system-watch-linux-${ARCH}" /usr/local/bin/system-watch
+sudo ln -sf system-watch /usr/local/bin/sysw
+```
+To uninstall, run `sudo rm /usr/local/bin/system-watch /usr/local/bin/sysw`.
+
+## Packaging
 CPack is configured, so you can build distributable packages locally:
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
@@ -171,28 +203,16 @@ A helper script wraps those steps, no release required:
 ```
 The `.github/workflows/tests.yml` workflow builds with warnings as errors and
 runs the test suite on x86_64 and ARM64 on every push and pull request.
-
 Three GitHub Actions workflows run on `release` (type `created`), build with
 warnings as errors, run the test suite, and attach files for x86_64 and ARM64
-to the release
-(`softprops/action-gh-release`). Create a release (e.g. `v1.0.0`) and the
-files are added automatically:
-
+to the release (`softprops/action-gh-release`). Create a release (e.g.
+`v1.0.0`) and the files are added automatically:
 - `.github/workflows/distribute-release-debian.yml` — Ubuntu 24.04 builds a `.deb`
   (`dpkg-deb`, no `rpmbuild` needed).
 - `.github/workflows/distribute-release-fedora.yml` — Fedora container builds a
   native `.rpm` (`rpm-build`; `ncurses-devel`), avoiding an Ubuntu-built RPM.
 - `.github/workflows/distribute-release-binary.yml` — plain executables
   `system-watch-linux-x86_64` and `system-watch-linux-arm64`.
-
-Downloading and installing with `sudo apt install ./system-watch_*.deb` or
-`sudo dnf install ./system-watch-*.rpm`. Pick the file for your architecture.
-
-The plain binary needs no installation, only glibc 2.38 or newer and ncurses 6:
-```sh
-chmod +x system-watch-linux-x86_64
-./system-watch-linux-x86_64
-```
 
 ## License
 This software is licensed under the [MIT license](LICENSE).
